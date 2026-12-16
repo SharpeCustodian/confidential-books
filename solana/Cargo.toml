@@ -1,0 +1,16 @@
+[package]
+name = "cbooks-solana"
+description = "Books for a Solana Token-2022 account with confidential transfers, read with the owner's decryption keys"
+license = "Apache-2.0"
+version = "0.1.0"
+edition = "2021"
+
+# Versions pinned to the ones spl-token-cli 5.7.1 was built with on this Mac.
+[dependencies]
+solana-zk-sdk = "=7.0.1"
+solana-keypair = "=3.1.2"
+solana-signer = "=3.0.1"
+ureq = { version = "2", features = ["json"] }
+serde_json = "1"
+bs58 = "0.5"
+base64 = "0.22"

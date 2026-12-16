@@ -1,0 +1,21 @@
+{
+  "name": "cbooks-seal",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "cbooks-seal/1: seal a closed period of books (SHA-256 fingerprint, SLH-DSA + Ed25519 signatures, optional on-chain anchor) and check it without trusting the sealer",
+  "dependencies": {
+    "@noble/post-quantum": "0.7.1",
+    "ethers": "6.16.0"
+  },
+  "license": "Apache-2.0",
+  "scripts": {
+    "seal": "node seal.mjs",
+    "verify": "node verify.mjs",
+    "crosscheck": "node crosscheck.mjs",
+    "test": "node test.mjs"
+  },
+  "engines": {
+    "node": ">=20.11"
+  }
+}
