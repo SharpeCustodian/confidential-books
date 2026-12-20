@@ -253,6 +253,9 @@ A plan, a folder of invoices or an auditor's thousand accounts add little (`test
   thousand: it is refused in words, or done. And many at the same moment on the same files.
 - `test/door.test.ts`: a fake adapter (`test/fake`) answers well and badly, and the door must accept, report or refuse
   each answer as the specification says. It also runs the follower, and the shared test.
+- `test/halves.ts` (with every reader in `test.sh`): each good read of a reader's own cases again in two halves, up to some moment and from that
+  moment on, as a month is read while payments go on after it. The halves come to the whole, payment for payment, and what was held at the end
+  of the one is what was held at the beginning of the other.
 - `test/lies.ts` (`LIES=200 bash ../test.sh <reader>`): each read of a reader's own cases, again and again, through an endpoint that lies
   once: leaves an event out, changes an amount, is a block behind, gives nothing. The books are the same, or say that something is wrong,
   or are not made.

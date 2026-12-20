@@ -65,6 +65,8 @@ export function conform(f: Fork, cases: { name: string; grant: { from: string };
             state: join(f.dir, "state"), ...(c.references ? { references: c.references } : {}) },
         expect: c.expect })) }, null, 2));
     const r = spawnSync("npx", ["--no-install", "tsx", "../core/cbooks.ts", "conform", file, "--out", join(f.dir, "books")], { stdio: "inherit" });
+    // the same periods in two halves
+    if (!r.status) { const h = spawnSync("npx", ["--no-install", "tsx", "../core/test/halves.ts", file], { stdio: "inherit" }); if (h.status) return h.status; }
     // and again through an endpoint that lies once (test.sh, LIES)
     if (!r.status && process.env.LIES) return spawnSync("npx", ["--no-install", "tsx", "../core/test/lies.ts", file, "--most", process.env.LIES], { stdio: "inherit" }).status ?? 1;
     return r.status ?? 1;

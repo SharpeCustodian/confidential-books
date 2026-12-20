@@ -40,7 +40,7 @@ need() { local v; for v in "$@"; do [ -n "${!v:-}" ] && [ -e "${!v}" ] || { echo
 conform() { local file="$OUT/${1:-conformance-case.json}"; [ $# = 0 ] || shift; : > "$OUT/outside"
     (cd "$COPY/core" && ALLOWED="$(hosts "$file"),$(IFS=,; echo "$*")" OUTSIDE="$OUT/outside" NODE_OPTIONS="--require $COPY/test/outside.cjs" npx tsx cbooks.ts conform "$file" --timeout 120 --out "$OUT/books") || return 1
     [ ! -s "$OUT/outside" ] || { echo "FAIL     contacted outside its endpoints:" $(cut -d' ' -f1 "$OUT/outside" | sort -u); return 1; };
-    lies "$file"; }
+    (cd "$COPY/core" && npx tsx test/halves.ts "$file") && lies "$file"; }
 # types <reader>: the types of a TypeScript reader's source, which tsx runs without looking at
 types() { [ -f "$COPY/$1/src/adapter.ts" ] || return 0; [ ! -f "$COPY/$1/tsconfig.json" ] || { (cd "$COPY/$1" && npx tsc --noEmit -p .); return; }
     echo "{ \"extends\": \"./tsconfig.json\", \"include\": [\"../$1/src/**/*.ts\"] }" > "$COPY/core/tsconfig.$1.json" && (cd "$COPY/core" && npx tsc --noEmit -p "tsconfig.$1.json"); }

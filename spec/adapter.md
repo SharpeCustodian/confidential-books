@@ -224,6 +224,9 @@ conformant adapter brings at least:
 - for a `network` method, a read after access was removed (`access-refused`);
 - for a `forward` method, a read of what came after access was removed, which finds none of it.
 
+Every good read is also made in two halves, cut at moments of its own payments and after the last of them (`core/test/halves.ts`): together
+they must be the whole. A month is read while payments go on after it, and a reader tried only up to the present has not shown that it can.
+
 Every good read of one account with a method that `proves` is then read again by its [proof](proof.md), with no material, and must give
 the same books; and again with the proof changed in several places, which must never give others. Whatever less the method proves
 ([summary](summary.md)) is asked for and tried in the same way. The runs fail too where an adapter, or
