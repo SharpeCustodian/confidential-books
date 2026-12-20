@@ -1,0 +1,24 @@
+{
+  "version": "read-adapter/0",
+  "name": "stealth",
+  "release": "0.6.0",
+  "family": "stealth",
+  "methods": {
+    "erc5564-viewing-key": { "scope": "account", "revocable": "none", "material": true, "receive": "address" },
+    "umbra-viewing-key": { "scope": "account", "revocable": "none", "material": true },
+    "fluidkey-viewing-key": { "scope": "account", "revocable": "none", "material": true, "statement": true }
+  },
+  "networks": ["eip155:*"],
+  "history": "full",
+  "positions": "block",
+  "actions": ["read", "sync", "receive"],
+  "settings": {
+    "announcer": { "required": false, "meaning": "ERC-5564: the announcer to read; the canonical 0x55649E01B5Df198D18D95b5cc5051630cfD45564 by default" },
+    "registry": { "required": false, "meaning": "the key registry the account published its keys in: ERC-6538's 0x6538E6bf4B0eBd30A8Ea093027Ac2422ce5d6538, or Umbra's 0x31fe56609C65Cd0C510E7125f051D440424D38f3, by default" },
+    "umbra": { "required": false, "meaning": "Umbra: its contract; 0xFb2dc580Eed955B528407b4d36FfaFe3da685401 by default" },
+    "history_from": { "required": false, "meaning": "ERC-5564 and Umbra: the block to look for the owner's one-time addresses from, where it is known to have been paid at none before; the contract's deployment by default, which needs an endpoint that serves logs that old" },
+    "gap": { "required": false, "meaning": "Fluidkey: unused accounts in a row after which the walk stops; 20 by default" }
+  },
+  "requires": { "node": ">=20" },
+  "run": ["npx", "--no-install", "tsx", "src/adapter.ts"]
+}

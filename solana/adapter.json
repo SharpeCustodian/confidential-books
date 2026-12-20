@@ -1,0 +1,17 @@
+{
+  "version": "read-adapter/0",
+  "name": "solana",
+  "release": "0.7.0",
+  "family": "decrypt",
+  "methods": {
+    "solana-ct-owner-keys": { "scope": "account", "revocable": "none", "material": true, "receive": "note", "proves": ["movements", "totals", "balances", "at_least", "never_below"] },
+    "solana-ct-auditor-key": { "scope": "asset", "revocable": "forward", "material": true, "proves": ["movements"] },
+    "solana-wallet": { "family": "public", "scope": "account", "revocable": "none", "material": false }
+  },
+  "networks": ["solana:*"],
+  "history": "full",
+  "positions": "slot",
+  "actions": ["read", "sync", "receive", "confirm"],
+  "requires": { "build": "cargo build --release" },
+  "run": ["target/release/cbooks-solana", "adapter"]
+}

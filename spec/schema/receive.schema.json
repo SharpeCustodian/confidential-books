@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/SharpeCustodian/confidential-books/spec/schema/receive.schema.json",
+  "title": "receive-request/0",
+  "type": "object",
+  "required": [
+    "version",
+    "grant",
+    "material",
+    "asset",
+    "reference",
+    "endpoints",
+    "settings"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": "receive-request/0"
+    },
+    "grant": {
+      "$ref": "grant.schema.json"
+    },
+    "material": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1
+    },
+    "asset": {
+      "type": "string",
+      "pattern": "^[-a-z0-9]{3,8}:[-_a-zA-Z0-9]{1,32}/[-a-z0-9]{3,8}:[-.%a-zA-Z0-9]{1,128}(/[-.%a-zA-Z0-9]{1,78})?$"
+    },
+    "reference": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._/-]{0,30}$"
+    },
+    "amount": {
+      "type": "string",
+      "pattern": "^(0|[1-9]\\d*)(\\.\\d+)?$"
+    },
+    "endpoints": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 2,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "settings": {
+      "type": "object"
+    }
+  }
+}

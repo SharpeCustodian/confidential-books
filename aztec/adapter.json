@@ -1,0 +1,15 @@
+{
+  "version": "read-adapter/0",
+  "name": "aztec",
+  "release": "0.4.0",
+  "family": "view",
+  "methods": {
+    "aztec-privacy-keys": { "scope": "account", "revocable": "none", "material": true }
+  },
+  "networks": ["aztec:*"],
+  "history": "full",
+  "positions": "block",
+  "actions": ["read"],
+  "requires": { "node": ">=26" },
+  "run": ["npx", "--no-install", "tsx", "src/adapter.ts"]
+}

@@ -1,0 +1,16 @@
+{
+  "version": "read-grant/0",
+  "id": "urn:uuid:c9e2d7a1-3f4b-4c5d-8e6f-7a8b9c0d1e46",
+  "family": "observer",
+  "method": "tempo-zone-reader",
+  "account": "eip155:5742371274753:0x00000000000000000000000000000000000000c3",
+  "reader": "eip155:5742371274753:0x00000000000000000000000000000000000000d4",
+  "material": { "kind": "the reader's own private key (signs its sign-in to the zone only)", "fingerprint": "sha256:0000000000000000000000000000000000000000000000000000000000000003", "held_by": "the reader" },
+  "from": "2026-12-01T00:00:00Z",
+  "revocable": "network",
+  "evidence": {
+    "call": "ZoneIdentity setReader(reader), from the company's admin"
+  },
+  "issued_by": "eip155:5742371274753:0x00000000000000000000000000000000000000c3",
+  "issued_at": "2026-12-03T09:30:00Z"
+}

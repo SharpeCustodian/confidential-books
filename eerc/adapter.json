@@ -1,0 +1,16 @@
+{
+  "version": "read-adapter/0",
+  "name": "eerc",
+  "release": "0.6.0",
+  "family": "decrypt",
+  "methods": {
+    "eerc-owner-key": { "scope": "account", "revocable": "none", "material": true, "proves": ["movements", "balances"] },
+    "eerc-auditor-key": { "scope": "asset", "revocable": "forward", "material": true, "proves": ["movements"] }
+  },
+  "networks": ["eip155:*"],
+  "history": "full",
+  "positions": "block",
+  "actions": ["read", "confirm", "sync"],
+  "requires": { "node": ">=20" },
+  "run": ["npx", "--no-install", "tsx", "src/adapter.ts"]
+}

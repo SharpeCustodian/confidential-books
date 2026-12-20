@@ -1,0 +1,27 @@
+{
+  "name": "confidential-books-coti",
+  "description": "Books for COTI private tokens (PrivateERC20 on the gcEVM), read with the account's AES key, which can sign nothing",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "adapter": "tsx src/adapter.ts",
+    "scenario": "tsx test/scenario.ts",
+    "cases": "tsx test/conformance.ts"
+  },
+  "dependencies": {
+    "@coti-io/coti-ethers": "^1.0.6",
+    "@coti-io/coti-sdk-typescript": "^1.0.9"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
+  },
+  "overrides": {
+    "ws@^8": "^8.23.0"
+  }
+}

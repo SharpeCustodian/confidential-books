@@ -1,0 +1,8 @@
+*.key
+*.log
+*.mnemonic
+.DS_Store
+.env*
+cache/
+node_modules/
+out/

@@ -1,0 +1,19 @@
+{
+  "version": "payment-request/0",
+  "id": "INV-1",
+  "grant": "urn:uuid:cross",
+  "account": "eip155:31337:0x00000000000000000000000000000000000000a1",
+  "asset": "eip155:31337/erc7984:0x00000000000000000000000000000000000000c1",
+  "amount": "5",
+  "issued_at": "2026-12-19T15:42:13Z",
+  "to": "0x2a4d58777251b8ae76402789e6c0690223beae05",
+  "carry": {
+    "in": "address",
+    "how": "made up for the test"
+  },
+  "signature": {
+    "alg": "Ed25519",
+    "key": "MCowBQYDK2VwAyEAuQMIQDEdLlebk0XTP7wiP2a8MziRmEUA5irdtJOIQ84=",
+    "value": "bWeeBFfn1Ax5W1KChIhMijtQ7vMj5X3azpH+WYfmMYPtueqh21nrzylXek0J8uJS33GtR2DZLfonQ9j0wHGJDQ=="
+  }
+}

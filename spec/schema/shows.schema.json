@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/SharpeCustodian/confidential-books/spec/schema/shows.schema.json",
+  "title": "what is shown, where it is less than every movement",
+  "oneOf": [
+    {
+      "enum": [
+        "totals",
+        "balances"
+      ]
+    },
+    {
+      "type": "object",
+      "required": [
+        "at_least"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "at_least": {
+          "type": "string",
+          "pattern": "^\\d{1,40}(\\.\\d{1,38})?$"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "never_below"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "never_below": {
+          "type": "string",
+          "pattern": "^\\d{1,40}(\\.\\d{1,38})?$"
+        }
+      }
+    }
+  ]
+}

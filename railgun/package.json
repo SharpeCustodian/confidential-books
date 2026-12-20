@@ -1,0 +1,31 @@
+{
+  "name": "confidential-books-railgun",
+  "description": "Books for a Railgun private balance, read with its shareable viewing key (a view-only wallet that can spend nothing)",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "adapter": "tsx src/adapter.ts",
+    "scenario": "tsx test/scenario.ts",
+    "cases": "tsx test/conformance.ts"
+  },
+  "dependencies": {
+    "@railgun-community/engine": "^9.9.1",
+    "@railgun-community/shared-models": "^8.2.3",
+    "@railgun-community/wallet": "^11.3.5",
+    "ethers": "^6.14.3",
+    "memdown": "^6.1.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "snarkjs": "^0.7.6",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
+  },
+  "overrides": {
+    "ws@^8": "^8.23.0"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "name": "confidential-books-tempo",
+  "description": "Books for an account in a Tempo zone, a cbooks adapter: read as a reader the account names, holding no key of the account's",
+  "version": "0.2.0",
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "cases": "tsx test/conformance.ts"
+  },
+  "dependencies": {
+    "viem": "^2.58.8"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3"
+  },
+  "overrides": {
+    "ws@^8": "^8.23.0"
+  }
+}

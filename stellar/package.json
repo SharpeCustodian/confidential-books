@@ -1,0 +1,25 @@
+{
+  "name": "confidential-books-stellar",
+  "description": "Books for confidential tokens on Stellar (OpenZeppelin's confidential token), a cbooks adapter: read with the account's viewing key, or with its auditor's key, neither of which can spend",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "vectors": "tsx test/crypto.ts",
+    "cases": "tsx test/conformance.ts",
+    "two": "tsx test/two.ts"
+  },
+  "dependencies": {
+    "@noble/curves": "^1.9.7",
+    "@stellar/stellar-sdk": "^17.5.0",
+    "@zkpassport/poseidon2": "^0.6.2"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
+  }
+}

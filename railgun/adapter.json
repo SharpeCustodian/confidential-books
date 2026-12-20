@@ -1,0 +1,15 @@
+{
+  "version": "read-adapter/0",
+  "name": "railgun",
+  "release": "0.6.0",
+  "family": "view",
+  "methods": {
+    "railgun-viewing-key": { "scope": "account", "revocable": "none", "material": true, "receive": "note" }
+  },
+  "networks": ["railgun:1", "railgun:56", "railgun:137", "railgun:42161", "railgun:8453", "railgun:11155111", "railgun:31337"],
+  "history": "full",
+  "positions": "block",
+  "actions": ["read", "sync", "receive"],
+  "requires": { "node": ">=20" },
+  "run": ["npx", "--no-install", "tsx", "src/adapter.ts"]
+}

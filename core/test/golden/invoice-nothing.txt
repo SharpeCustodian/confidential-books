@@ -1,0 +1,9 @@
+Invoice INV 10/a from Acme Pty Ltd
+
+Please pay exactly 1000 USDC.
+
+Network:  canton:abc
+Currency: USDC, the token admin/USDCx
+Pay to:   0x00000000000000000000000000000000000000a1
+
+The network has no place for a note: please pay the exact amount, in one payment.

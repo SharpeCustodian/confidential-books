@@ -1,0 +1,16 @@
+{
+  "version": "read-grant/0",
+  "id": "urn:uuid:a4c81f2e-6b7d-4e3a-9f10-5c2d8e7b6a35",
+  "family": "view",
+  "method": "aleo-view-key",
+  "account": "aleo:testnet:aleo1exampleaddress000000000000000000000000000000000000000000",
+  "material": {
+    "kind": "the account's view key; opens its records, cannot spend",
+    "fingerprint": "sha256:0000000000000000000000000000000000000000000000000000000000000004",
+    "held_by": "the owner's chosen holder"
+  },
+  "from": "2026-12-01T00:00:00Z",
+  "revocable": "none",
+  "issued_by": "aleo:testnet:aleo1exampleaddress000000000000000000000000000000000000000000",
+  "issued_at": "2026-12-03T09:25:00Z"
+}

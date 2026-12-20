@@ -1,0 +1,23 @@
+{
+  "name": "confidential-books-core",
+  "description": "The front door every reader plugs into: one request in, the same checked records out (spec/adapter.md)",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "cbooks": "tsx cbooks.ts",
+    "test:holder": "tsx test/command.test.ts && tsx test/holder.test.ts && tsx test/crash.test.ts && tsx test/options.test.ts",
+    "test": "tsx test/units.test.ts && tsx test/adapter.test.ts && tsx test/asked.test.ts && tsx test/answers.test.ts && tsx test/endpoint.test.ts && tsx test/proofs.test.ts && tsx test/whole.test.ts && tsx test/log.test.ts && tsx test/follow.test.ts && tsx test/lock-model.ts 3 1 2 && tsx test/shared.test.ts && tsx test/months.test.ts && tsx test/fuzz.test.ts && tsx test/size.ts 150000 60 && tsx test/golden.test.ts && tsx test/books.test.ts && tsx test/requests.test.ts && tsx test/spec.test.ts && tsx test/door.test.ts"
+  },
+  "dependencies": {
+    "ajv": "^8.17.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3"
+  }
+}

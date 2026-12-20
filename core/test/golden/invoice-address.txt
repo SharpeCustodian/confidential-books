@@ -1,0 +1,13 @@
+Invoice INV-8 from Acme Pty Ltd, to Bob & Sons
+
+Please pay exactly 400 USDC by 2026-12-31.
+
+Network:  Ethereum
+Currency: USDC, the token 0x00000000000000000000000000000000000000c1
+Pay to:   0x00000000000000000000000000000000000000f7
+
+This address is for this invoice alone. Any wallet on this network can pay it.
+Your wallet needs nothing special: it is an ordinary address.
+
+Or open this link in your wallet:
+ethereum:0xf7?amount=400

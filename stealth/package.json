@@ -1,0 +1,34 @@
+{
+  "name": "confidential-books-stealth",
+  "description": "Books for stealth-address owners (ERC-5564, Umbra, Fluidkey), a cbooks adapter: read with the owner's viewing key, which can never spend",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build-contracts": "cd test/contracts && forge build",
+    "test:erc5564": "tsx test/erc5564.ts",
+    "test:umbra": "tsx test/umbra.ts",
+    "test:fluidkey": "tsx test/fluidkey.ts"
+  },
+  "dependencies": {
+    "@noble/curves": "^1.9.7",
+    "@noble/hashes": "^1.8.2",
+    "@scure/bip32": "^1.7.0",
+    "ethers": "^6.17.0"
+  },
+  "devDependencies": {
+    "@fluidkey/stealth-account-kit": "^1.1.3",
+    "@scopelift/stealth-address-sdk": "^1.0.0-beta.5",
+    "@types/node": "^26.6.12",
+    "@umbracash/umbra-js": "^0.2.2",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "viem": "^2.58.14"
+  },
+  "overrides": {
+    "ws@^8": "^8.23.0"
+  }
+}

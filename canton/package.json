@@ -1,0 +1,19 @@
+{
+  "name": "confidential-books-canton",
+  "description": "Books for parties on Canton: CIP-56 token holdings and transfers, read by a user the company grants read-as rights",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "adapter": "tsx src/adapter.ts",
+    "cases": "tsx test/conformance.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "name": "confidential-books-magicblock",
+  "description": "Books for MagicBlock private token balances, a cbooks adapter that watches: a read-only member the owner names",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "setup": "tsx test/setup.ts",
+    "live": "tsx test/live.ts",
+    "books": "tsx test/books.ts"
+  },
+  "dependencies": {
+    "@magicblock-labs/ephemeral-rollups-sdk": "^0.20.1",
+    "@solana/spl-token": "^0.4.15",
+    "@solana/web3.js": "^1.99.0",
+    "bs58": "^6.0.0",
+    "tweetnacl": "^1.0.3"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3"
+  }
+}

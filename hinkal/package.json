@@ -1,0 +1,27 @@
+{
+  "name": "confidential-books-hinkal",
+  "description": "Books for a Hinkal private balance, read with the account's exported nullifying key (a read-only session that cannot spend)",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "adapter": "tsx src/adapter.ts",
+    "scenario": "tsx test/scenario.ts",
+    "cases": "tsx test/conformance.ts"
+  },
+  "dependencies": {
+    "@hinkal/common": "^0.4.2",
+    "ethers": "^6.17.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3"
+  },
+  "overrides": {
+    "ws@^8": "^8.23.0"
+  }
+}

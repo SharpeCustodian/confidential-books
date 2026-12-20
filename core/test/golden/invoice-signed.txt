@@ -1,0 +1,13 @@
+Invoice INV 10/a from Acme Pty Ltd
+
+Please pay exactly 1000 USDC.
+
+Network:  Ethereum
+Currency: USDC, the token 0x00000000000000000000000000000000000000c1
+Pay to:   0x00000000000000000000000000000000000000a1
+Note:     INV 10/a
+
+Please put the note on the payment as it is written here: it is how we know which invoice was paid.
+
+This invoice is signed. Before you pay, check the file that came with this text, with the key we gave you:
+cbooks verify --request INV_10_a.json --signer (our key)

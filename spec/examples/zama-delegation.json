@@ -1,0 +1,16 @@
+{
+  "version": "read-grant/0",
+  "id": "urn:uuid:3b1f6c52-8f0e-4b6a-9d2e-1a7c4e5f9b10",
+  "family": "decrypt",
+  "method": "zama-acl-delegation",
+  "account": "eip155:11155111:0x00000000000000000000000000000000000000a1",
+  "assets": ["eip155:11155111/erc7984:0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639"],
+  "reader": "eip155:11155111:0x00000000000000000000000000000000000000b2",
+  "material": { "kind": "reader address key (signs read requests only)", "fingerprint": "sha256:0000000000000000000000000000000000000000000000000000000000000001", "held_by": "the owner's chosen holder" },
+  "from": "2026-12-01T00:00:00Z",
+  "until": "2027-01-15T00:00:00Z",
+  "revocable": "network",
+  "evidence": { "transaction": "0x0000000000000000000000000000000000000000000000000000000000000002", "call": "ACL.delegateForUserDecryption(reader, token, expiry)" },
+  "issued_by": "eip155:11155111:0x00000000000000000000000000000000000000a1",
+  "issued_at": "2026-12-03T09:14:00Z"
+}

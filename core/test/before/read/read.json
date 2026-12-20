@@ -1,0 +1,30 @@
+{
+  "version": "read-receipt/0",
+  "grant": "urn:uuid:cross",
+  "adapter": {
+    "name": "fake",
+    "release": "0.0.1"
+  },
+  "period": {
+    "from": "2026-11-01T00:00:00Z",
+    "until": "2026-12-01T00:00:00Z"
+  },
+  "covered": {
+    "from": "2026-11-01T00:00:00Z",
+    "until": "2026-12-01T00:00:00Z"
+  },
+  "endpoints": [
+    "127.0.0.1:1"
+  ],
+  "read_at": "2026-12-19T15:42:11Z",
+  "movements": 2,
+  "problems": [],
+  "notes": [
+    "read eip155:31337:0x00000000000000000000000000000000000000a1 in eip155:31337/erc7984:0x00000000000000000000000000000000000000c1"
+  ],
+  "files": {
+    "ledger.csv": "sha256:a0e169999c3f663681f1d6443dcea6fb3f97c610263d1476d4d3543b7b939bb0",
+    "movements.json": "sha256:e832c9d5ce754ace72b7945107d5cea0b179b21804084d47b685bb50f892b127",
+    "balances.json": "sha256:857724ac1d1d15f051bc99c20124d75966eecc4eb07026fbaa7cee769114ebac"
+  }
+}

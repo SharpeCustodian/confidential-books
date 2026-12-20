@@ -1,0 +1,15 @@
+{
+  "version": "read-adapter/0",
+  "name": "inco",
+  "release": "0.6.0",
+  "family": "decrypt",
+  "methods": {
+    "inco-ctoken-session": { "scope": "account", "revocable": "network", "material": true, "proves": ["movements", "balances"] }
+  },
+  "networks": ["eip155:8453", "eip155:84532"],
+  "history": "full",
+  "positions": "block",
+  "actions": ["read", "confirm"],
+  "requires": { "node": ">=20" },
+  "run": ["npx", "--no-install", "tsx", "src/adapter.ts"]
+}

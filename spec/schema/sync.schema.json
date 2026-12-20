@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/SharpeCustodian/confidential-books/spec/schema/sync.schema.json",
+  "title": "sync-request/0",
+  "type": "object",
+  "required": [
+    "version",
+    "method",
+    "network",
+    "endpoints",
+    "settings",
+    "state"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": "sync-request/0"
+    },
+    "method": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "network": {
+      "type": "string",
+      "pattern": "^[-a-z0-9]{3,8}:[-_a-zA-Z0-9]{1,32}$"
+    },
+    "asset": {
+      "type": "string",
+      "pattern": "^[-a-z0-9]{3,8}:[-_a-zA-Z0-9]{1,32}/[-a-z0-9]{3,8}:[-.%a-zA-Z0-9]{1,128}(/[-.%a-zA-Z0-9]{1,78})?$"
+    },
+    "endpoints": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 2,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "settings": {
+      "type": "object"
+    },
+    "state": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

@@ -1,0 +1,68 @@
+[
+  {
+    "version": "movement/2",
+    "network": "eip155:31337",
+    "rail": "fake",
+    "family": "decrypt",
+    "account": "eip155:31337:0x00000000000000000000000000000000000000a1",
+    "asset": "eip155:31337/erc7984:0x00000000000000000000000000000000000000c1",
+    "time_utc": "2026-11-02T00:00:00Z",
+    "block": "1",
+    "transaction": "0x01",
+    "movement": "received",
+    "visibility": "private",
+    "party": "Bob",
+    "amount": "100.000000",
+    "balance_after": "-",
+    "matched": "-",
+    "grant": "urn:uuid:cross",
+    "reads": [
+      {
+        "what": "transfer",
+        "how": "made up for the test",
+        "amount": "100.000000",
+        "source": "a"
+      },
+      {
+        "what": "balance step",
+        "how": "made up for the test",
+        "amount": "100.000000",
+        "source": "b"
+      }
+    ],
+    "checks": "two reads agree"
+  },
+  {
+    "version": "movement/2",
+    "network": "eip155:31337",
+    "rail": "fake",
+    "family": "decrypt",
+    "account": "eip155:31337:0x00000000000000000000000000000000000000a1",
+    "asset": "eip155:31337/erc7984:0x00000000000000000000000000000000000000c1",
+    "time_utc": "2026-11-03T00:00:00Z",
+    "block": "1",
+    "transaction": "0x01",
+    "movement": "paid",
+    "visibility": "private",
+    "party": "Bob",
+    "amount": "-30.000000",
+    "balance_after": "-",
+    "matched": "-",
+    "grant": "urn:uuid:cross",
+    "reads": [
+      {
+        "what": "transfer",
+        "how": "made up for the test",
+        "amount": "-30.000000",
+        "source": "a"
+      },
+      {
+        "what": "balance step",
+        "how": "made up for the test",
+        "amount": "-30.000000",
+        "source": "b"
+      }
+    ],
+    "checks": "two reads agree"
+  }
+]

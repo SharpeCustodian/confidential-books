@@ -1,0 +1,14 @@
+-- Anyone can write a contract that says it is a holding of any token (test/conformance.ts): this one is signed by its maker alone.
+module Stranger where
+
+import Splice.Api.Token.HoldingV1
+
+template Lookalike
+  with
+    maker : Party
+    says : HoldingView
+  where
+    signatory maker
+    observer says.owner
+    interface instance Holding for Lookalike where
+      view = says

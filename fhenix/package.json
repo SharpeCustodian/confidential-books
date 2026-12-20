@@ -1,0 +1,26 @@
+{
+  "name": "confidential-books-fhenix",
+  "description": "Books for Fhenix CoFHE confidential tokens, a cbooks adapter: read through a share the owner gave, or as the token's observer",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "cases": "tsx test/conformance.ts"
+  },
+  "dependencies": {
+    "@cofhe/sdk": "^1.0.1",
+    "ethers": "^6.17.0",
+    "viem": "^2.58.14"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
+  },
+  "overrides": {
+    "ws@^8": "^8.23.0"
+  }
+}

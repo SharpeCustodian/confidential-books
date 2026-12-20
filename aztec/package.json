@@ -1,0 +1,31 @@
+{
+  "name": "confidential-books-aztec",
+  "description": "Books for private token balances on Aztec, read with the account's secret key in the reader's own PXE (no signing key: it cannot spend)",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "adapter": "tsx src/adapter.ts",
+    "scenario": "tsx test/scenario.ts",
+    "cases": "tsx test/conformance.ts"
+  },
+  "dependencies": {
+    "@aztec-labs/accounts": "^6.2.0",
+    "@aztec-labs/aztec.js": "^6.2.0",
+    "@aztec-labs/noir-contracts.js": "^6.2.0",
+    "@aztec-labs/pxe": "^6.2.0",
+    "@aztec-labs/stdlib": "^6.2.0",
+    "@aztec-labs/wallets": "^6.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
+  },
+  "overrides": {
+    "ws@^8": "^8.23.0"
+  }
+}

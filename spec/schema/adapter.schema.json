@@ -1,0 +1,193 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/SharpeCustodian/confidential-books/spec/schema/adapter.schema.json",
+  "title": "read-adapter/0",
+  "type": "object",
+  "required": [
+    "version",
+    "name",
+    "release",
+    "family",
+    "methods",
+    "networks",
+    "history",
+    "positions",
+    "actions",
+    "run"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": "read-adapter/0"
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "release": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "family": {
+      "enum": [
+        "decrypt",
+        "view",
+        "observer",
+        "stealth",
+        "public"
+      ]
+    },
+    "methods": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "scope",
+          "revocable",
+          "material"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "scope": {
+            "enum": [
+              "account",
+              "asset"
+            ]
+          },
+          "revocable": {
+            "enum": [
+              "network",
+              "forward",
+              "none"
+            ]
+          },
+          "material": {
+            "type": "boolean"
+          },
+          "statement": {
+            "type": "boolean"
+          },
+          "receive": {
+            "enum": [
+              "address",
+              "note"
+            ]
+          },
+          "proves": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "movements",
+                "totals",
+                "balances",
+                "at_least",
+                "never_below"
+              ]
+            },
+            "contains": {
+              "const": "movements"
+            },
+            "uniqueItems": true
+          },
+          "family": {
+            "enum": [
+              "decrypt",
+              "view",
+              "observer",
+              "stealth",
+              "public"
+            ]
+          },
+          "fees": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "networks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^[-a-z0-9]{3,8}:([-_a-zA-Z0-9]{1,32}|\\*)$"
+      }
+    },
+    "history": {
+      "enum": [
+        "full",
+        "retained",
+        "watch"
+      ]
+    },
+    "positions": {
+      "enum": [
+        "block",
+        "slot",
+        "ledger",
+        "offset"
+      ]
+    },
+    "actions": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "read",
+          "check",
+          "watch",
+          "sync",
+          "receive",
+          "confirm"
+        ]
+      },
+      "contains": {
+        "const": "read"
+      },
+      "uniqueItems": true
+    },
+    "endpoints": {
+      "enum": [
+        1,
+        2
+      ]
+    },
+    "settings": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "required",
+          "meaning"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "required": {
+            "type": "boolean"
+          },
+          "meaning": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "requires": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "run": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  }
+}

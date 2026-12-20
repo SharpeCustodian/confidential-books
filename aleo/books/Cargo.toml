@@ -1,0 +1,18 @@
+[package]
+name = "aleo-books"
+version = "0.1.0"
+edition = "2021"
+
+# The versions leo-lang 4.4.6 is built with.
+[dependencies]
+rand = "=0.10.4"
+snarkvm-console = "=4.12.0"
+snarkvm-ledger-block = "=4.12.0"
+ureq = { version = "2", features = ["json"] }
+serde_json = "1"
+anyhow = "1"
+cbooks-core = { path = "../../core/rust" }
+
+[features]
+# Read Aleo mainnet instead of testnet (the network is a type in snarkVM, chosen at build time).
+mainnet = []

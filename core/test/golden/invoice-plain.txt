@@ -1,0 +1,10 @@
+Invoice INV-9
+
+Please pay exactly 400.
+
+Network:  Ethereum
+Currency: the token 0x00000000000000000000000000000000000000c1
+Pay to:   0x00000000000000000000000000000000000000a1
+Note:     INV-9
+
+Please put the note on the payment as it is written here: it is how we know which invoice was paid.

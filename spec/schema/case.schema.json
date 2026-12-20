@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/SharpeCustodian/confidential-books/spec/schema/case.schema.json",
+  "title": "conformance-case/0",
+  "type": "object",
+  "required": [
+    "version",
+    "adapter",
+    "cases"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": "conformance-case/0"
+    },
+    "adapter": {
+      "type": "string",
+      "minLength": 1
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "request",
+          "expect"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "request": {
+            "$ref": "request.schema.json"
+          },
+          "expect": {
+            "type": "object",
+            "additionalProperties": false,
+            "minProperties": 1,
+            "properties": {
+              "error": {
+                "enum": [
+                  "method-unsupported",
+                  "material-refused",
+                  "access-refused",
+                  "period-unavailable",
+                  "endpoint-failed",
+                  "request-invalid",
+                  "internal"
+                ]
+              },
+              "movements": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^-?(0|[1-9]\\d*)(\\.\\d+)?$"
+                    }
+                  ],
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              },
+              "closing": {
+                "type": "string",
+                "pattern": "^-?(0|[1-9]\\d*)(\\.\\d+)?$"
+              },
+              "balances": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "live": {
+                "type": "boolean"
+              },
+              "problems": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "parties": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "references": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "fees": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

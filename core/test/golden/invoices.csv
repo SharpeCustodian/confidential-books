@@ -1,0 +1,3 @@
+invoice,payer,asset,amount,issued,due,received,status,payments,known_by
+INV-7,Bob & Sons,eip155:1/erc7984:0x00000000000000000000000000000000000000c1,75.50,2026-12-01,2026-12-31,75.500000,paid,0x0007,its note
+INV-8,"Late, ""Ltd""",eip155:1/erc7984:0x00000000000000000000000000000000000000c1,400,2026-12-01,2026-12-20,0,overdue,,

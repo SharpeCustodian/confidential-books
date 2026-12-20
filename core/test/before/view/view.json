@@ -1,0 +1,21 @@
+{
+  "version": "read-view/0",
+  "id": "urn:uuid:9370aa28-7f3f-41b6-9da5-44c82ab12bf9",
+  "grant": "urn:uuid:cross",
+  "access": "urn:uuid:63bf311c-2550-4eb1-a3f9-61de02caa691",
+  "from": "2026-11-01T00:00:00Z",
+  "until": "2026-12-01T00:00:00Z",
+  "account": "eip155:31337:0x00000000000000000000000000000000000000a1",
+  "assets": [
+    "eip155:31337/erc7984:0x00000000000000000000000000000000000000c1"
+  ],
+  "for": "Auditor",
+  "holder": "Acme",
+  "issued_at": "2026-12-19T15:42:12Z",
+  "reissue_until": "2036-01-01T00:00:00Z",
+  "log": {
+    "holder": "urn:uuid:82509ffd-a7e6-4e27-ad54-b86ceb35cd00",
+    "entry": 3,
+    "sha256": "sha256:7f336c6c686154a0e15de1260a9425b2bb9d267caacf5fac653c7404cbd8222d"
+  }
+}

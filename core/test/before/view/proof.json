@@ -1,0 +1,9 @@
+{
+  "version": "read-proof/0",
+  "method": "fake-key",
+  "shows": "movements",
+  "proof": {
+    "opens": "040ac33cce11ff3eeff63fdaa09c7bb9c7b451f350c7d7f72bd81842910b87b8",
+    "of": 2
+  }
+}

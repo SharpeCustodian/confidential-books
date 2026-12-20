@@ -1,0 +1,18 @@
+{
+  "version": "read-adapter/0",
+  "name": "fake",
+  "release": "0.0.1",
+  "family": "decrypt",
+  "methods": {
+    "fake-key": { "scope": "account", "revocable": "network", "material": true, "receive": "address", "proves": ["movements", "totals", "balances", "at_least", "never_below"], "fees": true },
+    "fake-auditor": { "scope": "asset", "revocable": "forward", "material": true },
+    "fake-untied-key": { "scope": "account", "revocable": "none", "material": true, "statement": true, "proves": ["movements"] },
+    "fake-open": { "scope": "account", "revocable": "none", "material": false, "family": "public" }
+  },
+  "networks": ["eip155:31337"],
+  "history": "full",
+  "positions": "block",
+  "actions": ["read", "check", "sync", "receive", "confirm"],
+  "settings": { "mode": { "required": true, "meaning": "how the fake adapter answers: the case under test" } },
+  "run": ["node", "--import", "tsx", "adapter.ts"]
+}

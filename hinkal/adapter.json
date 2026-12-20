@@ -1,0 +1,15 @@
+{
+  "version": "read-adapter/0",
+  "name": "hinkal",
+  "release": "0.5.0",
+  "family": "view",
+  "methods": {
+    "hinkal-nullifying-key": { "scope": "account", "revocable": "none", "material": true, "statement": true }
+  },
+  "networks": ["eip155:1", "eip155:8453", "eip155:42161", "eip155:137", "eip155:56", "eip155:5042002"],
+  "history": "full",
+  "positions": "block",
+  "actions": ["read", "sync"],
+  "requires": { "node": ">=20" },
+  "run": ["npx", "--no-install", "tsx", "src/adapter.ts"]
+}

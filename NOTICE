@@ -1,0 +1,15 @@
+confidential-books
+Copyright 2026 Sharpe GG (https://sharpe.gg)
+
+This product includes software adapted from Zama's fhevm-hardhat-template
+(https://github.com/zama-ai/fhevm-hardhat-template), licensed under the BSD-3-Clause-Clear licence:
+see zama/LICENSE-zama-template.
+
+What each reader is built on is installed by its own package manager and is not included here; each package keeps its own licence. Most
+are MIT, ISC, BSD or Apache-2.0. Those that are not, at the versions the lock files name:
+- hinkal, railgun: snarkjs, ffjavascript, circomlibjs and the packages under them are GPL-3.0; railgun's web3 1.x is LGPL-3.0, and
+  a few Ethereum packages are MPL-2.0. Each reader runs as a program of its own and speaks to the rest of this library through its
+  standard input and output alone.
+- fhenix, zama: tfhe and Zama's own packages are BSD-3-Clause-Clear, which gives no licence to patents.
+- hinkal, magicblock: rpc-websockets is LGPL-3.0.
+- aztec: Aztec's packages state no licence in themselves; their repository (AztecProtocol/aztec-packages) does.

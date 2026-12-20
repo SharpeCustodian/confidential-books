@@ -1,0 +1,18 @@
+{
+  "version": "read-adapter/0",
+  "name": "zama",
+  "release": "0.5.0",
+  "family": "decrypt",
+  "methods": {
+    "zama-acl-delegation": { "scope": "account", "revocable": "network", "material": true, "fees": true, "proves": ["movements", "balances"] }
+  },
+  "networks": ["eip155:1", "eip155:11155111", "eip155:31337"],
+  "history": "full",
+  "positions": "block",
+  "actions": ["read", "confirm"],
+  "settings": {
+    "relayer": { "required": false, "meaning": "\"zama\" (default): Zama's relayer for the chain; \"mock\": the endpoint is a Hardhat node running the fhEVM mock (tests only)" }
+  },
+  "requires": { "node": ">=20.19", "environment": "ZAMA_RELAYER_API_KEY for mainnet (Zama's relayer key)" },
+  "run": ["npx", "--no-install", "tsx", "src/adapter.ts"]
+}

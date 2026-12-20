@@ -1,0 +1,7 @@
+keys/
+runs/
+l1/
+node_modules/
+*.log
+src/tempo/
+names.env

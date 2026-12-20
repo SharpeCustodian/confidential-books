@@ -1,0 +1,10 @@
+[package]
+name = "cbooks-core"
+description = "What the readers written in Rust share: public history kept between runs (spec/history.md), and asking an endpoint at the pace it allows"
+license = "Apache-2.0"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+serde_json = "1"
+sha2 = "0.11"

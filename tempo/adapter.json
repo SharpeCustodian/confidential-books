@@ -1,0 +1,21 @@
+{
+  "version": "read-adapter/0",
+  "name": "tempo",
+  "release": "0.5.0",
+  "family": "observer",
+  "methods": {
+    "tempo-zone-reader": { "scope": "account", "revocable": "network", "material": true, "receive": "note" },
+    "tempo-public-account": { "family": "public", "scope": "account", "revocable": "none", "material": false }
+  },
+  "networks": ["eip155:*"],
+  "history": "full",
+  "positions": "block",
+  "actions": ["read", "check", "receive"],
+  "settings": {
+    "tempo_chain": { "required": false, "meaning": "of a zone, and needed for it: the chain id of the Tempo network it settles to" },
+    "zone_id": { "required": false, "meaning": "the zone's id on Tempo, as its portal numbers it; derived from the zone's chain id by default" },
+    "portal": { "required": false, "meaning": "of a public account: the portal of the zone it has money in, or a list of them; what goes there and comes from there is its own" }
+  },
+  "requires": { "node": ">=20" },
+  "run": ["npx", "--no-install", "tsx", "src/adapter.ts"]
+}

@@ -1,0 +1,2405 @@
+###    and a plan
+$ cbooks books --read ~/paid --out ~/b12 --requests ~/asked --names ~/names.txt --plan ~/plan.txt
+3 movements: ledger.csv, journal.csv in ~/b12
+PROBLEM: NOT IN PLAN: receive Bob the builder 100.000000, at 2026-11-02T00:00:00Z
+PROBLEM: IN PLAN, NOT DONE: pay Bob the builder 30
+PROBLEM: IN PLAN, NOT DONE: pay Ann 12
+(it ends with 2)
+(~/b12/ledger.csv)
+rail,token,account,time_utc,block,transaction,movement,visibility,party,amount,balance_after,matched,checks,network,family,asset,account_id,grant,reads,reference
+fake,0x00000000000000000000000000000000000000c1,0x00000000000000000000000000000000000000a1,2026-11-02T00:00:00Z,1,0x01,received,private,Bob the builder,100.000000,-,NOT IN PLAN: receive Bob the builder,two reads agree,eip155:31337,decrypt,eip155:31337/erc7984:0x00000000000000000000000000000000000000c1,eip155:31337:0x00000000000000000000000000000000000000a1,urn:uuid:grant,"transfer: 100.000000 (made up for the test, a) | balance step: 100.000000 (made up for the test, b)",
+fake,0x00000000000000000000000000000000000000c1,0x0000000000000000000000000000000000000010,2026-11-04T00:00:00Z,1,0x110,received,private,Bob the builder,40.000000,-,invoice INV-1,two reads agree,eip155:31337,decrypt,eip155:31337/erc7984:0x00000000000000000000000000000000000000c1,eip155:31337:0x00000000000000000000000000000000000000a1,urn:uuid:grant,"transfer: 40.000000 (made up for the test, a) | balance step: 40.000000 (made up for the test, b)",INV-1
+fake,0x00000000000000000000000000000000000000c1,0x0000000000000000000000000000000000000011,2026-11-05T00:00:00Z,1,0x111,received,private,Bob the builder,40.000000,-,invoice INV-2,two reads agree,eip155:31337,decrypt,eip155:31337/erc7984:0x00000000000000000000000000000000000000c1,eip155:31337:0x00000000000000000000000000000000000000a1,urn:uuid:grant,"transfer: 40.000000 (made up for the test, a) | balance step: 40.000000 (made up for the test, b)",INV-2
+
+###    and an end
+$ cbooks read --grant ~/grant.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=good --adapters (core)/test/ --month 2026-11 --until 2026-11-01 --out x
+(on standard error)
+give --month, or --from and --until, not both
+(it ends with 1)
+
+###    between two places
+$ cbooks read --grant ~/grant.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=asked --adapters (core)/test/ --month 2026-11 --out ~/asked-2 --first 2 --last 3
+2 movements read by fake, covered 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z; books in ~/asked-2
+note: positions {"first":"2","last":"3"}, invoices "none", a key, 1 to ask, no folder
+(it ends with 0)
+
+###    from one on
+$ cbooks read --grant ~/grant.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=asked --adapters (core)/test/ --month 2026-11 --out ~/asked-3 --first 2
+2 movements read by fake, covered 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z; books in ~/asked-3
+note: positions {"first":"2"}, invoices "none", a key, 1 to ask, no folder
+(it ends with 0)
+
+###    nor a word for it
+$ cbooks read --grant ~/grant.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=good --adapters (core)/test/ --month 2026-11 --out ~/no --timeout soon
+(on standard error)
+--timeout is a number of minutes, not soon
+(it ends with 1)
+
+###    the second of two
+$ cbooks read --endpoint http://127.0.0.1:1 --endpoint ""
+(on standard error)
+--endpoint says nothing
+(it ends with 1)
+
+###    up to one, of two endpoints, with a folder
+$ cbooks read --grant ~/grant.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=asked --adapters (core)/test/ --month 2026-11 --out ~/asked-4 --last 3 --endpoint http://127.0.0.1:2 --state ~/kept
+2 movements read by fake, covered 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z; books in ~/asked-4
+note: positions {"last":"3"}, invoices "none", a key, 2 to ask, a folder
+(it ends with 0)
+
+###    with it left out
+$ cbooks books --read ~/unread --out ~/b10 --unconfirmed
+3 movements: ledger.csv, journal.csv in ~/b10
+PROBLEM: the read: 2026-11-03T00:00:00Z paid 0.000000: COULD NOT READ: it does not open
+PROBLEM: WITHOUT AN AMOUNT in the journal, as it could not be read: paid at 2026-11-03T00:00:00Z, Bob
+(it ends with 2)
+(~/b10/journal.csv)
+rail,date,journal,narration,account,debit,credit,party,reference,asset
+fake,2026-11-02,FAKE-202611-0001,Payment from Bob,Stablecoin - Fake private,100.000000,,Bob,0x01,eip155:31337/erc7984:0x00000000000000000000000000000000000000c1
+fake,2026-11-02,FAKE-202611-0001,Payment from Bob,Customer receipts,,100.000000,Bob,0x01,eip155:31337/erc7984:0x00000000000000000000000000000000000000c1
+fake,2026-11-03,FAKE-202611-0002,AMOUNT NOT READ: Payment to Bob,Contractor payments,,,Bob,0x01,eip155:31337/erc7984:0x00000000000000000000000000000000000000c1
+fake,2026-11-03,FAKE-202611-0002,AMOUNT NOT READ: Payment to Bob,Stablecoin - Fake private,,,Bob,0x01,eip155:31337/erc7984:0x00000000000000000000000000000000000000c1
+fake,2026-11-03,FAKE-202611-0003,Payment from Bob,Stablecoin - Fake private,100.000000,,Bob,0x01,eip155:31337/erc7984:0x00000000000000000000000000000000000000c1
+fake,2026-11-03,FAKE-202611-0003,Payment from Bob,Customer receipts,,100.000000,Bob,0x01,eip155:31337/erc7984:0x00000000000000000000000000000000000000c1
+
+### a command there is not
+$ cbooks reed
+(on standard error)
+cbooks adapters | read | check | watch | follow | request | invoices | books | hold | give | access | view | withdraw | drop | log | verify | statement | conform  (see the top of core/cbooks.ts)
+(it ends with 1)
+
+### a holder that hides a payment: given
+$ cbooks give --holder ~/holder-hides-one --grant urn:uuid:grant --to Ann --expires 2036-01-01 --month 2026-11
+urn:uuid:(id 1)
+Ann may see eip155:31337:0x00000000000000000000000000000000000000a1, eip155:31337/erc7984:0x00000000000000000000000000000000000000c1, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z, until 2036-01-01T00:00:00Z
+(it ends with 0)
+
+### a holder that hides a payment: held
+$ cbooks hold --holder ~/holder-hides-one --keys ~/keys-hides-one --name Acme --grant ~/grant.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=hides-one --adapters (core)/test/
+Acme holds urn:uuid:grant. Keep ~/keys-hides-one safe and apart: without it nothing held here opens.
+Its views are sealed with the key sha256:(digest 1): tell whoever receives them, once.
+(it ends with 0)
+
+### a holder that hides a payment: looked at
+$ cbooks verify --view ~/seen-hides-one --signer sha256:(digest 1) --endpoint http://127.0.0.1:1 --set mode=hides-one --adapters (core)/test/
+a view for Ann, by Acme: eip155:31337:0x00000000000000000000000000000000000000a1, eip155:31337/erc7984:0x00000000000000000000000000000000000000c1, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z
+PASS  it says what it is, for whom and by whom
+PASS  the seal is sound: these are the files the holder made, unchanged
+PASS  nothing else is in the folder
+PASS  it was sealed by the holder named
+PASS  its proof is one, and of what the view shows
+PASS  the seal is this view's
+PASS  every movement and balance is within what the view says it shows, in order, and as its reads say
+read again by the proof it carries, of a read with fake-key
+PASS  every movement shown is on the network as it is shown (it has 2)
+FAIL  no movement on the network is missing from the view: the network has a movement the books do not show: paid -30.000000 at 2026-11-03T00:00:00Z in 0x01
+FAIL  the balances are the network's: the books take eip155:31337:0x00000000000000000000000000000000000000a1 in eip155:31337/erc7984:0x00000000000000000000000000000000000000c1 from 0 to 100.000000, and on the network it went from 0 to 70.000000
+note: read again from 127.0.0.1:1
+DO NOT RELY ON IT
+(it ends with 1)
+
+### a holder that hides a payment: shown
+$ cbooks view --holder ~/holder-hides-one --keys ~/keys-hides-one --access (id 1) --out ~/seen-hides-one --adapters (core)/test/
+1 movement for Ann, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z; sealed in ~/seen-hides-one, entry 3 of the log
+it carries a proof: Ann can check it against the network, without a key (cbooks verify --view … --endpoint …)
+(it ends with 0)
+
+### a network that is not sure: given
+$ cbooks give --holder ~/holder-unsure --grant urn:uuid:grant --to Ann --expires 2036-01-01 --month 2026-11
+urn:uuid:(id 1)
+Ann may see eip155:31337:0x00000000000000000000000000000000000000a1, eip155:31337/erc7984:0x00000000000000000000000000000000000000c1, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z, until 2036-01-01T00:00:00Z
+(it ends with 0)
+
+### a network that is not sure: held
+$ cbooks hold --holder ~/holder-unsure --keys ~/keys-unsure --name Acme --grant ~/grant.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=unsure --adapters (core)/test/
+Acme holds urn:uuid:grant. Keep ~/keys-unsure safe and apart: without it nothing held here opens.
+Its views are sealed with the key sha256:(digest 1): tell whoever receives them, once.
+(it ends with 0)
+
+### a network that is not sure: looked at
+$ cbooks verify --view ~/seen-unsure --signer sha256:(digest 1) --endpoint http://127.0.0.1:1 --set mode=unsure --adapters (core)/test/
+a view for Ann, by Acme: eip155:31337:0x00000000000000000000000000000000000000a1, eip155:31337/erc7984:0x00000000000000000000000000000000000000c1, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z
+PASS  it says what it is, for whom and by whom
+PASS  the seal is sound: these are the files the holder made, unchanged
+PASS  nothing else is in the folder
+PASS  it was sealed by the holder named
+PASS  its proof is one, and of what the view shows
+PASS  the seal is this view's
+PASS  every movement and balance is within what the view says it shows, in order, and as its reads say
+read again by the proof it carries, of a read with fake-key
+PASS  every movement shown is on the network as it is shown (it has 2)
+PASS  no movement on the network is missing from the view
+PASS  the balances are the network's
+PROBLEM: 2026-11-03T00:00:00Z paid -30.000000: TWO READS DISAGREE: transfer -30.000000 vs balance step -31.000000
+note: read again from 127.0.0.1:1
+It is whole, and nothing in it is against what the network says; but read again, the network is not sure of all of it: see the problems above.
+(it ends with 2)
+
+### a network that is not sure: shown
+$ cbooks view --holder ~/holder-unsure --keys ~/keys-unsure --access (id 1) --out ~/seen-unsure --adapters (core)/test/
+2 movements for Ann, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z; sealed in ~/seen-unsure, entry 3 of the log
+it carries a proof: Ann can check it against the network, without a key (cbooks verify --view … --endpoint …)
+(it ends with 0)
+
+### a proof that opens less: given
+$ cbooks give --holder ~/holder-opens-less --grant urn:uuid:grant --to Ann --expires 2036-01-01 --month 2026-11
+urn:uuid:(id 1)
+Ann may see eip155:31337:0x00000000000000000000000000000000000000a1, eip155:31337/erc7984:0x00000000000000000000000000000000000000c1, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z, until 2036-01-01T00:00:00Z
+(it ends with 0)
+
+### a proof that opens less: held
+$ cbooks hold --holder ~/holder-opens-less --keys ~/keys-opens-less --name Acme --grant ~/grant.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=opens-less --adapters (core)/test/
+Acme holds urn:uuid:grant. Keep ~/keys-opens-less safe and apart: without it nothing held here opens.
+Its views are sealed with the key sha256:(digest 1): tell whoever receives them, once.
+(it ends with 0)
+
+### a proof that opens less: looked at
+$ cbooks verify --view ~/seen-opens-less --signer sha256:(digest 1) --endpoint http://127.0.0.1:1 --set mode=opens-less --adapters (core)/test/
+a view for Ann, by Acme: eip155:31337:0x00000000000000000000000000000000000000a1, eip155:31337/erc7984:0x00000000000000000000000000000000000000c1, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z
+PASS  it says what it is, for whom and by whom
+PASS  the seal is sound: these are the files the holder made, unchanged
+PASS  nothing else is in the folder
+PASS  it was sealed by the holder named
+PASS  its proof is one, and of what the view shows
+PASS  the seal is this view's
+PASS  every movement and balance is within what the view says it shows, in order, and as its reads say
+read again by the proof it carries, of a read with fake-key
+PASS  every movement shown is on the network as it is shown (it has 2)
+PASS  no movement on the network is missing from the view
+PASS  the balances are the network's
+NOT PROVEN: the books show paid -30.000000 at 2026-11-03T00:00:00Z in 0x01, and the proof does not open it: the proof says nothing of it
+NOT PROVEN: the books take eip155:31337:0x00000000000000000000000000000000000000a1 in eip155:31337/erc7984:0x00000000000000000000000000000000000000c1 from 0 to 70.000000, and the proof shows no balance
+note: read again from 127.0.0.1:1
+It is whole, and nothing in it is against what the network says; but not all of it is proven.
+(it ends with 2)
+
+### a proof that opens less: shown
+$ cbooks view --holder ~/holder-opens-less --keys ~/keys-opens-less --access (id 1) --out ~/seen-opens-less --adapters (core)/test/
+2 movements for Ann, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z; sealed in ~/seen-opens-less, entry 3 of the log
+it carries a proof: Ann can check it against the network, without a key (cbooks verify --view … --endpoint …)
+(it ends with 0)
+
+### a proof that opens nothing: given
+$ cbooks give --holder ~/holder-opens-none --grant urn:uuid:grant --to Ann --expires 2036-01-01 --month 2026-11
+urn:uuid:(id 1)
+Ann may see eip155:31337:0x00000000000000000000000000000000000000a1, eip155:31337/erc7984:0x00000000000000000000000000000000000000c1, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z, until 2036-01-01T00:00:00Z
+(it ends with 0)
+
+### a proof that opens nothing: held
+$ cbooks hold --holder ~/holder-opens-none --keys ~/keys-opens-none --name Acme --grant ~/grant.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=opens-none --adapters (core)/test/
+Acme holds urn:uuid:grant. Keep ~/keys-opens-none safe and apart: without it nothing held here opens.
+Its views are sealed with the key sha256:(digest 1): tell whoever receives them, once.
+(it ends with 0)
+
+### a proof that opens nothing: looked at
+$ cbooks verify --view ~/seen-opens-none --signer sha256:(digest 1) --endpoint http://127.0.0.1:1 --set mode=opens-none --adapters (core)/test/
+a view for Ann, by Acme: eip155:31337:0x00000000000000000000000000000000000000a1, eip155:31337/erc7984:0x00000000000000000000000000000000000000c1, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z
+PASS  it says what it is, for whom and by whom
+PASS  the seal is sound: these are the files the holder made, unchanged
+PASS  nothing else is in the folder
+PASS  it was sealed by the holder named
+PASS  its proof is one, and of what the view shows
+PASS  the seal is this view's
+PASS  every movement and balance is within what the view says it shows, in order, and as its reads say
+read again by the proof it carries, of a read with fake-key
+PASS  every movement shown is on the network as it is shown (it has 2)
+PASS  no movement on the network is missing from the view
+PASS  the balances are the network's
+NOT PROVEN: the books show received 100.000000 at 2026-11-02T00:00:00Z in 0x01, and the proof does not open it: nothing is said of payment 1
+NOT PROVEN: the books show paid -30.000000 at 2026-11-03T00:00:00Z in 0x01, and the proof does not open it: nothing is said of payment 2
+NOT PROVEN: the books take eip155:31337:0x00000000000000000000000000000000000000a1 in eip155:31337/erc7984:0x00000000000000000000000000000000000000c1 from 0 to 70.000000, and the proof shows no balance
+note: read again from 127.0.0.1:1
+It is whole, and nothing in it is against what the network says; but not all of it is proven.
+(it ends with 2)
+
+### a proof that opens nothing: shown
+$ cbooks view --holder ~/holder-opens-none --keys ~/keys-opens-none --access (id 1) --out ~/seen-opens-none --adapters (core)/test/
+2 movements for Ann, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z; sealed in ~/seen-opens-none, entry 3 of the log
+it carries a proof: Ann can check it against the network, without a key (cbooks verify --view … --endpoint …)
+(it ends with 0)
+
+### a read of what was held before: given
+$ cbooks give --holder ~/holder-opening --grant urn:uuid:grant --to Ann --expires 2036-01-01 --month 2026-11
+urn:uuid:(id 1)
+Ann may see eip155:31337:0x00000000000000000000000000000000000000a1, eip155:31337/erc7984:0x00000000000000000000000000000000000000c1, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z, until 2036-01-01T00:00:00Z
+(it ends with 0)
+
+### a read of what was held before: held
+$ cbooks hold --holder ~/holder-opening --keys ~/keys-opening --name Acme --grant ~/grant.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=opening --adapters (core)/test/
+Acme holds urn:uuid:grant. Keep ~/keys-opening safe and apart: without it nothing held here opens.
+Its views are sealed with the key sha256:(digest 1): tell whoever receives them, once.
+(it ends with 0)
+
+### a read of what was held before: looked at
+$ cbooks verify --view ~/seen-opening --signer sha256:(digest 1)
+a view for Ann, by Acme: eip155:31337:0x00000000000000000000000000000000000000a1, eip155:31337/erc7984:0x00000000000000000000000000000000000000c1, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z
+PASS  it says what it is, for whom and by whom
+PASS  the seal is sound: these are the files the holder made, unchanged
+PASS  nothing else is in the folder
+PASS  it was sealed by the holder named
+PASS  the seal is this view's
+PASS  every movement and balance is within what the view says it shows, in order, and as its reads say
+It is whole, and what it says it is. Whether its holder read the network truly is checked by reading it again, or by another holder's view.
+(it ends with 0)
+
+### a read of what was held before: shown
+$ cbooks view --holder ~/holder-opening --keys ~/keys-opening --access (id 1) --out ~/seen-opening --adapters (core)/test/
+2 movements for Ann, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z; sealed in ~/seen-opening, entry 3 of the log
+it carries no proof: Ann has your seal to go by
+(it ends with 0)
+
+### a read that states no balance: given
+$ cbooks give --holder ~/holder-no-balance --grant urn:uuid:grant --to Ann --expires 2036-01-01 --month 2026-11
+urn:uuid:(id 1)
+Ann may see eip155:31337:0x00000000000000000000000000000000000000a1, eip155:31337/erc7984:0x00000000000000000000000000000000000000c1, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z, until 2036-01-01T00:00:00Z
+(it ends with 0)
+
+### a read that states no balance: held
+$ cbooks hold --holder ~/holder-no-balance --keys ~/keys-no-balance --name Acme --grant ~/grant.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=no-balance --adapters (core)/test/
+Acme holds urn:uuid:grant. Keep ~/keys-no-balance safe and apart: without it nothing held here opens.
+Its views are sealed with the key sha256:(digest 1): tell whoever receives them, once.
+(it ends with 0)
+
+### a read that states no balance: looked at
+$ cbooks verify --view ~/seen-no-balance --signer sha256:(digest 1)
+a view for Ann, by Acme: eip155:31337:0x00000000000000000000000000000000000000a1, eip155:31337/erc7984:0x00000000000000000000000000000000000000c1, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z
+PASS  it says what it is, for whom and by whom
+PASS  the seal is sound: these are the files the holder made, unchanged
+PASS  nothing else is in the folder
+PASS  it was sealed by the holder named
+PASS  the seal is this view's
+PASS  every movement and balance is within what the view says it shows, in order, and as its reads say
+It is whole, and what it says it is. Whether its holder read the network truly is checked by reading it again, or by another holder's view.
+(it ends with 0)
+
+### a read that states no balance: shown
+$ cbooks view --holder ~/holder-no-balance --keys ~/keys-no-balance --access (id 1) --out ~/seen-no-balance --adapters (core)/test/
+2 movements for Ann, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z; sealed in ~/seen-no-balance, entry 3 of the log
+it carries no proof: Ann has your seal to go by
+(it ends with 0)
+
+### a read with a problem: given
+$ cbooks give --holder ~/holder-its-problem --grant urn:uuid:grant --to Ann --expires 2036-01-01 --month 2026-11
+urn:uuid:(id 1)
+Ann may see eip155:31337:0x00000000000000000000000000000000000000a1, eip155:31337/erc7984:0x00000000000000000000000000000000000000c1, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z, until 2036-01-01T00:00:00Z
+(it ends with 0)
+
+### a read with a problem: held
+$ cbooks hold --holder ~/holder-its-problem --keys ~/keys-its-problem --name Acme --grant ~/grant.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=its-problem --adapters (core)/test/
+Acme holds urn:uuid:grant. Keep ~/keys-its-problem safe and apart: without it nothing held here opens.
+Its views are sealed with the key sha256:(digest 1): tell whoever receives them, once.
+(it ends with 0)
+
+### a read with a problem: looked at
+$ cbooks verify --view ~/seen-its-problem --signer sha256:(digest 1)
+a view for Ann, by Acme: eip155:31337:0x00000000000000000000000000000000000000a1, eip155:31337/erc7984:0x00000000000000000000000000000000000000c1, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z
+PASS  it says what it is, for whom and by whom
+PASS  the seal is sound: these are the files the holder made, unchanged
+PASS  nothing else is in the folder
+PASS  it was sealed by the holder named
+PASS  the seal is this view's
+PASS  every movement and balance is within what the view says it shows, in order, and as its reads say
+PROBLEM: one account could not be read
+It is whole, and what it says it is. Whether its holder read the network truly is checked by reading it again, or by another holder's view.
+(it ends with 2)
+
+### a read with a problem: shown
+$ cbooks view --holder ~/holder-its-problem --keys ~/keys-its-problem --access (id 1) --out ~/seen-its-problem --adapters (core)/test/
+2 movements for Ann, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z; sealed in ~/seen-its-problem, entry 3 of the log
+it carries no proof: Ann has your seal to go by
+PROBLEM: one account could not be read
+(it ends with 2)
+
+### a reader that takes too long: given
+$ cbooks give --holder ~/holder-slow --grant urn:uuid:grant --to Ann --expires 2036-01-01 --month 2026-11
+urn:uuid:(id 1)
+Ann may see eip155:31337:0x00000000000000000000000000000000000000a1, eip155:31337/erc7984:0x00000000000000000000000000000000000000c1, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z, until 2036-01-01T00:00:00Z
+(it ends with 0)
+
+### a reader that takes too long: held
+$ cbooks hold --holder ~/holder-slow --keys ~/keys-slow --name Acme --grant ~/grant.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=slow --adapters (core)/test/
+Acme holds urn:uuid:grant. Keep ~/keys-slow safe and apart: without it nothing held here opens.
+Its views are sealed with the key sha256:(digest 1): tell whoever receives them, once.
+(it ends with 0)
+
+### a reader that takes too long: shown
+$ cbooks view --holder ~/holder-slow --keys ~/keys-slow --access (id 1) --out ~/seen-slow --adapters (core)/test/ --timeout 0.03
+(on standard error)
+NOT READ (internal): the fake adapter did not answer within 0.03 minutes (--timeout)
+(it ends with 1)
+
+### a reader that takes too long: written down
+$ cbooks log --holder ~/holder-slow
+1  (now)  held urn:uuid:grant (fake-key)
+2  (now)  gave Ann access urn:uuid:(id 1), until 2036-01-01T00:00:00Z
+3  (now)  REFUSED Ann: internal: the fake adapter did not answer within 0.03 minutes (--timeout)
+3 entries of Acme, each following the one before; the last is sha256:(digest 1)
+(it ends with 0)
+
+### a reader that talks: given
+$ cbooks give --holder ~/holder-noise --grant urn:uuid:grant --to Ann --expires 2036-01-01 --month 2026-11
+urn:uuid:(id 1)
+Ann may see eip155:31337:0x00000000000000000000000000000000000000a1, eip155:31337/erc7984:0x00000000000000000000000000000000000000c1, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z, until 2036-01-01T00:00:00Z
+(it ends with 0)
+
+### a reader that talks: held
+$ cbooks hold --holder ~/holder-noise --keys ~/keys-noise --name Acme --grant ~/grant.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=noise --adapters (core)/test/
+Acme holds urn:uuid:grant. Keep ~/keys-noise safe and apart: without it nothing held here opens.
+Its views are sealed with the key sha256:(digest 1): tell whoever receives them, once.
+(it ends with 0)
+
+### a reader that talks: looked at
+$ cbooks verify --view ~/seen-noise --signer sha256:(digest 1)
+a view for Ann, by Acme: eip155:31337:0x00000000000000000000000000000000000000a1, eip155:31337/erc7984:0x00000000000000000000000000000000000000c1, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z
+PASS  it says what it is, for whom and by whom
+PASS  the seal is sound: these are the files the holder made, unchanged
+PASS  nothing else is in the folder
+PASS  it was sealed by the holder named
+PASS  the seal is this view's
+PASS  every movement and balance is within what the view says it shows, in order, and as its reads say
+It is whole, and what it says it is. Whether its holder read the network truly is checked by reading it again, or by another holder's view.
+(it ends with 0)
+
+### a reader that talks: shown
+$ cbooks view --holder ~/holder-noise --keys ~/keys-noise --access (id 1) --out ~/seen-noise --adapters (core)/test/
+2 movements for Ann, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z; sealed in ~/seen-noise, entry 3 of the log
+it carries no proof: Ann has your seal to go by
+(on standard error)
+a library writing to standard output
+(it ends with 0)
+
+### a time that is none
+$ cbooks adapters --adapters (core)/test/ --timeout 1
+(on standard error)
+adapters takes no --timeout
+(it ends with 1)
+
+### access: what has ended
+$ cbooks access --holder ~/holder
+Acme; its views are sealed with the key sha256:(digest 1)
+urn:uuid:grant  fake-key, eip155:31337:0x00000000000000000000000000000000000000a1, held since (now), DROPPED (now)
+    urn:uuid:(id 1)  Ann: eip155:31337/erc7984:0x00000000000000000000000000000000000000c1, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z; OVER, it was withdrawn on (now) (the audit is over); 2 views
+    urn:uuid:(id 2)  Ben: only the totals of eip155:31337/erc7984:0x00000000000000000000000000000000000000c1, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z; OVER, it was withdrawn on (now); 1 view
+    urn:uuid:(id 3)  Cat: only that at least 50 is held in eip155:31337/erc7984:0x00000000000000000000000000000000000000c1, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z; OVER, its grant was dropped on (now); 1 view
+    urn:uuid:(id 4)  Dan: only that never less than 0 is held in eip155:31337/erc7984:0x00000000000000000000000000000000000000c1, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z; OVER, its grant was dropped on (now); 1 view
+    urn:uuid:(id 5)  Eve: eip155:31337/erc7984:0x00000000000000000000000000000000000000c1, 2026-01-01T00:00:00Z to now and on; OVER, its grant was dropped on (now); 1 view
+    urn:uuid:(id 6)  Hal: eip155:31337/erc7984:0x00000000000000000000000000000000000000c1, 2026-01-01T00:00:00Z to now and on; OVER, it was withdrawn on (now); 0 views
+urn:uuid:both  fake-key, eip155:31337:0x00000000000000000000000000000000000000a1, held since (now), read from 127.0.0.1:1
+    urn:uuid:(id 7)  Gil: eip155:31337/erc7984:0x00000000000000000000000000000000000000c1, eip155:31337/erc7984:0x00000000000000000000000000000000000000c2, 2026-01-01T00:00:00Z to now and on; until 2036-01-01T00:00:00Z; 1 view
+    urn:uuid:(id 8)  Kim: only the totals of eip155:31337/erc7984:0x00000000000000000000000000000000000000c1, eip155:31337/erc7984:0x00000000000000000000000000000000000000c2, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z; until 2036-01-01T00:00:00Z; 1 view
+urn:uuid:everyone  fake-auditor, eip155:31337/erc7984:0x00000000000000000000000000000000000000c1, held since (now), DROPPED (now)
+    urn:uuid:(id 9)  Fay: eip155:31337:0x00000000000000000000000000000000000000b2, eip155:31337/erc7984:0x00000000000000000000000000000000000000c1, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z; OVER, its grant was dropped on (now); 1 view
+    urn:uuid:(id 10)  Ida: eip155:31337/erc7984:0x00000000000000000000000000000000000000c1, 2026-01-01T00:00:00Z to 2026-12-01T00:00:00Z; OVER, its grant was dropped on (now); 1 view
+urn:uuid:everyones  fake-key, eip155:31337:0x00000000000000000000000000000000000000a1, held since (now), read from 127.0.0.1:1
+urn:uuid:wide  fake-key, eip155:31337:0x00000000000000000000000000000000000000a1, held since (now), read from 127.0.0.1:1
+    urn:uuid:(id 11)  Jon: every asset, 2026-01-01T00:00:00Z to 2026-12-01T00:00:00Z; until 2036-01-01T00:00:00Z; 1 view
+(it ends with 0)
+
+### access: who may see what
+$ cbooks access --holder ~/holder
+Acme; its views are sealed with the key sha256:(digest 1)
+urn:uuid:grant  fake-key, eip155:31337:0x00000000000000000000000000000000000000a1, held since (now), read from 127.0.0.1:1
+    urn:uuid:(id 1)  Ann: eip155:31337/erc7984:0x00000000000000000000000000000000000000c1, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z; until 2036-01-01T00:00:00Z; 2 views
+    urn:uuid:(id 2)  Ben: only the totals of eip155:31337/erc7984:0x00000000000000000000000000000000000000c1, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z; until 2036-01-01T00:00:00Z; 1 view
+    urn:uuid:(id 3)  Cat: only that at least 50 is held in eip155:31337/erc7984:0x00000000000000000000000000000000000000c1, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z; until 2036-01-01T00:00:00Z; 1 view
+    urn:uuid:(id 4)  Dan: only that never less than 0 is held in eip155:31337/erc7984:0x00000000000000000000000000000000000000c1, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z; until 2036-01-01T00:00:00Z; 1 view
+    urn:uuid:(id 5)  Eve: eip155:31337/erc7984:0x00000000000000000000000000000000000000c1, 2026-01-01T00:00:00Z to now and on; until 2036-01-01T00:00:00Z; 1 view
+urn:uuid:both  fake-key, eip155:31337:0x00000000000000000000000000000000000000a1, held since (now), read from 127.0.0.1:1
+    urn:uuid:(id 6)  Gil: eip155:31337/erc7984:0x00000000000000000000000000000000000000c1, eip155:31337/erc7984:0x00000000000000000000000000000000000000c2, 2026-01-01T00:00:00Z to now and on; until 2036-01-01T00:00:00Z; 1 view
+    urn:uuid:(id 7)  Kim: only the totals of eip155:31337/erc7984:0x00000000000000000000000000000000000000c1, eip155:31337/erc7984:0x00000000000000000000000000000000000000c2, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z; until 2036-01-01T00:00:00Z; 1 view
+urn:uuid:everyone  fake-auditor, eip155:31337/erc7984:0x00000000000000000000000000000000000000c1, held since (now), read from 127.0.0.1:1 and localhost:1
+    urn:uuid:(id 8)  Fay: eip155:31337:0x00000000000000000000000000000000000000b2, eip155:31337/erc7984:0x00000000000000000000000000000000000000c1, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z; until 2036-01-01T00:00:00Z; 1 view
+    urn:uuid:(id 9)  Ida: eip155:31337/erc7984:0x00000000000000000000000000000000000000c1, 2026-01-01T00:00:00Z to 2026-12-01T00:00:00Z; until 2036-01-01T00:00:00Z; 1 view
+urn:uuid:everyones  fake-key, eip155:31337:0x00000000000000000000000000000000000000a1, held since (now), read from 127.0.0.1:1
+urn:uuid:wide  fake-key, eip155:31337:0x00000000000000000000000000000000000000a1, held since (now), read from 127.0.0.1:1
+    urn:uuid:(id 10)  Jon: every asset, 2026-01-01T00:00:00Z to 2026-12-01T00:00:00Z; until 2036-01-01T00:00:00Z; 1 view
+(it ends with 0)
+
+### adapters
+$ cbooks adapters --adapters (core)/test/
+fake 0.0.1  (decrypt, history full; (core)/test/fake)
+    fake-key: account, revocable network, material, and the network fees (--fees)
+    fake-auditor: asset, revocable forward, material
+    fake-untied-key: account, revocable none, material, the account's signed statement
+    fake-open: account, revocable none, public
+    networks: eip155:31337
+(it ends with 0)
+
+### adapters: named in the environment
+$ cbooks check --grant ~/grant.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=good
+live: the fake ledger says so
+(it ends with 0)
+
+### adapters: none of that name
+$ cbooks check --grant ~/grant.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=good
+(on standard error)
+NOT READ (method-unsupported): no adapter reads the method fake-key
+(it ends with 1)
+
+### adapters: one that watches
+$ cbooks adapters --adapters ~/readers
+watcher 0.0.1  (decrypt, history watch; ~/readers/watcher)
+    watch-key: account, revocable network, material
+    watch-open: account, revocable none, public
+    networks: eip155:31337
+(it ends with 0)
+
+### an option of another command
+$ cbooks read --why x
+(on standard error)
+read takes no --why
+(it ends with 1)
+
+### an option that says nothing
+$ cbooks read --grant " "
+(on standard error)
+--grant says nothing
+(it ends with 1)
+
+### an option there is not
+$ cbooks read --nowhere x
+(on standard error)
+Unknown option '--nowhere'. To specify a positional argument starting with a '-', place it at the end of the command after '--', as in '-- "--nowhere"
+(it ends with 1)
+
+### books: a chart that is none
+$ cbooks books --read ~/november --out ~/no --chart ~/garbage.json
+(on standard error)
+~/garbage.json: Expected property name or '}' in JSON at position 1 (line 1 column 2)
+(it ends with 1)
+
+### books: a currency for no token
+$ cbooks books --read ~/november --out ~/no --currency =USD
+(on standard error)
+NOT MADE: no currency is given for eip155:31337/erc7984:0x00000000000000000000000000000000000000c1
+(it ends with 1)
+
+### books: a plan that is none
+$ cbooks books --read ~/november --out ~/no --plan ~/word
+(on standard error)
+NOT MADE: a plan line is pay or receive, who, and an amount: x
+(it ends with 1)
+
+### books: an account there is not
+$ cbooks books --read ~/november --out ~/no --chart ~/slip.json
+(on standard error)
+NOT MADE: the chart has a name for "Bank", and there is no such account: there are Opening balances, Contractor payments, Customer receipts, Funding clearing, Network fees, Transfers between own accounts, and those that begin with "Stablecoin - " or "Network coin - "
+(it ends with 1)
+
+### books: as they are
+$ cbooks books --read ~/november --out ~/b1
+2 movements: ledger.csv, journal.csv in ~/b1
+(it ends with 0)
+(~/b1/journal.csv)
+rail,date,journal,narration,account,debit,credit,party,reference,asset
+fake,2026-11-02,FAKE-202611-0001,Payment from Bob,Stablecoin - Fake private,100.000000,,Bob,0x01,eip155:31337/erc7984:0x00000000000000000000000000000000000000c1
+fake,2026-11-02,FAKE-202611-0001,Payment from Bob,Customer receipts,,100.000000,Bob,0x01,eip155:31337/erc7984:0x00000000000000000000000000000000000000c1
+fake,2026-11-03,FAKE-202611-0002,Payment to Bob,Contractor payments,30.000000,,Bob,0x01,eip155:31337/erc7984:0x00000000000000000000000000000000000000c1
+fake,2026-11-03,FAKE-202611-0002,Payment to Bob,Stablecoin - Fake private,,30.000000,Bob,0x01,eip155:31337/erc7984:0x00000000000000000000000000000000000000c1
+(~/b1/ledger.csv)
+rail,token,account,time_utc,block,transaction,movement,visibility,party,amount,balance_after,matched,checks,network,family,asset,account_id,grant,reads,reference
+fake,0x00000000000000000000000000000000000000c1,0x00000000000000000000000000000000000000a1,2026-11-02T00:00:00Z,1,0x01,received,private,Bob,100.000000,-,-,two reads agree,eip155:31337,decrypt,eip155:31337/erc7984:0x00000000000000000000000000000000000000c1,eip155:31337:0x00000000000000000000000000000000000000a1,urn:uuid:grant,"transfer: 100.000000 (made up for the test, a) | balance step: 100.000000 (made up for the test, b)",
+fake,0x00000000000000000000000000000000000000c1,0x00000000000000000000000000000000000000a1,2026-11-03T00:00:00Z,1,0x01,paid,private,Bob,-30.000000,-,-,two reads agree,eip155:31337,decrypt,eip155:31337/erc7984:0x00000000000000000000000000000000000000c1,eip155:31337:0x00000000000000000000000000000000000000a1,urn:uuid:grant,"transfer: -30.000000 (made up for the test, a) | balance step: -30.000000 (made up for the test, b)",
+
+### books: each token in its currency
+$ cbooks books --read ~/november --out ~/b4 --currency eip155:31337/erc7984:0x00000000000000000000000000000000000000c1=USD
+2 movements: ledger.csv, journal.csv, statement.camt053.xml, statement.ofx in ~/b4
+(it ends with 0)
+(~/b4/statement.camt053.xml)
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:camt.053.001.02">
+  <BkToCstmrStmt>
+    <GrpHdr><MsgId>(of this moment)</MsgId><CreDtTm>(now)</CreDtTm></GrpHdr>
+    <Stmt>
+      <Id>84e45655c0fcb5b41e83e6814ff248fa</Id><CreDtTm>(now)</CreDtTm><FrToDt><FrDtTm>2026-11-01T00:00:00Z</FrDtTm><ToDtTm>2026-11-30T23:59:59Z</ToDtTm></FrToDt>
+      <Acct><Id><Othr><Id>8ff715e70d8f79f140b5</Id></Othr></Id><Ccy>USD</Ccy><Nm>eip155:31337:0x00000000000000000000000000000000000000a1 erc7984:0x000…</Nm></Acct>
+      <Bal><Tp><CdOrPrtry><Cd>OPBD</Cd></CdOrPrtry></Tp><Amt Ccy="USD">0</Amt><CdtDbtInd>CRDT</CdtDbtInd><Dt><DtTm>2026-11-01T00:00:00Z</DtTm></Dt></Bal>
+      <Bal><Tp><CdOrPrtry><Cd>CLBD</Cd></CdOrPrtry></Tp><Amt Ccy="USD">70</Amt><CdtDbtInd>CRDT</CdtDbtInd><Dt><DtTm>2026-11-30T23:59:59Z</DtTm></Dt></Bal>
+      <Ntry><NtryRef>ff7368ead129f77293b7b3fb49a1f6eb</NtryRef><Amt Ccy="USD">100</Amt><CdtDbtInd>CRDT</CdtDbtInd><Sts>BOOK</Sts><BookgDt><DtTm>2026-11-02T00:00:00Z</DtTm></BookgDt><ValDt><DtTm>2026-11-02T00:00:00Z</DtTm></ValDt><BkTxCd><Prtry><Cd>Payment from Bob</Cd></Prtry></BkTxCd><NtryDtls><TxDtls><RltdPties><Dbtr><Nm>Bob</Nm></Dbtr></RltdPties><RmtInf><Ustrd>Payment from Bob</Ustrd></RmtInf></TxDtls></NtryDtls><AddtlNtryInf>100.000000 eip155:31337/erc7984:0x00000000000000000000000000000000000000c1, transaction 0x01, block 1</AddtlNtryInf></Ntry>
+      <Ntry><NtryRef>de27c794a57c21c101e598142c7a2061</NtryRef><Amt Ccy="USD">30</Amt><CdtDbtInd>DBIT</CdtDbtInd><Sts>BOOK</Sts><BookgDt><DtTm>2026-11-03T00:00:00Z</DtTm></BookgDt><ValDt><DtTm>2026-11-03T00:00:00Z</DtTm></ValDt><BkTxCd><Prtry><Cd>Payment to Bob</Cd></Prtry></BkTxCd><NtryDtls><TxDtls><RltdPties><Cdtr><Nm>Bob</Nm></Cdtr></RltdPties><RmtInf><Ustrd>Payment to Bob</Ustrd></RmtInf></TxDtls></NtryDtls><AddtlNtryInf>-30.000000 eip155:31337/erc7984:0x00000000000000000000000000000000000000c1, transaction 0x01, block 1</AddtlNtryInf></Ntry>
+      <AddtlStmtInf>eip155:31337:0x00000000000000000000000000000000000000a1 erc7984:0x00000000000000000000000000000000000000c1</AddtlStmtInf>
+    </Stmt>
+  </BkToCstmrStmt>
+</Document>
+
+### books: names that are none
+$ cbooks books --read ~/november --out ~/no --names ~/word
+(on standard error)
+NOT MADE: a names line is a name, then an address: x
+(it ends with 1)
+
+### books: of a folder that is not there
+$ cbooks books --read ~/nowhere --out x
+(on standard error)
+NOT READ (request-invalid): there is no read.json in ~/nowhere: a read that was not finished, or not a read's folder
+(it ends with 1)
+
+### books: of a read with a problem
+$ cbooks books --read ~/problem --out ~/deep/b7
+2 movements: ledger.csv, journal.csv in ~/deep/b7
+PROBLEM: the read: one account could not be read
+(it ends with 2)
+
+### books: of nothing
+$ cbooks books --out x
+(on standard error)
+missing --read
+(it ends with 1)
+
+### books: of one not final
+$ cbooks books --read ~/undoable --out ~/b8
+2 movements: ledger.csv, journal.csv in ~/b8
+PROBLEM: the read: 1 of its movements was in blocks the network could still undo: read it again
+(it ends with 2)
+
+### books: of one of which nothing is final
+$ cbooks books --read ~/none-final --out ~/b13
+2 movements: ledger.csv, journal.csv in ~/b13
+PROBLEM: the read: 2 of its movements were in blocks the network could still undo: read it again
+(it ends with 2)
+
+### books: of one that does not open
+$ cbooks books --read ~/unread --out ~/b9
+(on standard error)
+NOT MADE: 1 of 3 movements is not confirmed, the first at 2026-11-03T00:00:00Z: COULD NOT READ: it does not open. Settle them first, or give --unconfirmed to book them marked as such
+(it ends with 1)
+
+### books: of one that does not open, to no one named
+$ cbooks books --read ~/unnamed-unread --out ~/b15 --unconfirmed
+2 movements: ledger.csv, journal.csv in ~/b15
+PROBLEM: the read: 2026-11-03T00:00:00Z paid 0.000000: COULD NOT READ: it does not open
+PROBLEM: WITHOUT AN AMOUNT in the journal, as it could not be read: paid at 2026-11-03T00:00:00Z
+(it ends with 2)
+
+### books: of two reads
+$ cbooks books --read a --read b --out x
+(on standard error)
+books are made of one read: give one --read
+(it ends with 1)
+
+### books: rounded to -1
+$ cbooks books --read ~/november --out ~/no --currency USD --round=-1
+(on standard error)
+--round is a number of decimal places, 0 to 5, not -1
+(it ends with 1)
+
+### books: rounded to 1.5
+$ cbooks books --read ~/november --out ~/no --currency USD --round=1.5
+(on standard error)
+--round is a number of decimal places, 0 to 5, not 1.5
+(it ends with 1)
+
+### books: rounded to 6
+$ cbooks books --read ~/november --out ~/no --currency USD --round=6
+(on standard error)
+--round is a number of decimal places, 0 to 5, not 6
+(it ends with 1)
+
+### books: rounded to five
+$ cbooks books --read ~/november --out ~/b6 --currency USD --round 5
+2 movements: ledger.csv, journal.csv, statement.camt053.xml, statement.ofx in ~/b6
+(it ends with 0)
+
+### books: rounded to nothing
+$ cbooks books --read ~/november --out ~/b5 --currency USD --round 0
+2 movements: ledger.csv, journal.csv, statement.camt053.xml, statement.ofx in ~/b5
+(it ends with 0)
+(~/b5/statement.ofx)
+OFXHEADER:100
+DATA:OFXSGML
+VERSION:102
+SECURITY:NONE
+ENCODING:USASCII
+CHARSET:1252
+COMPRESSION:NONE
+OLDFILEUID:NONE
+NEWFILEUID:NONE
+
+<OFX>
+<SIGNONMSGSRSV1><SONRS><STATUS><CODE>0<SEVERITY>INFO</STATUS><DTSERVER>(now)[0:GMT]<LANGUAGE>ENG</SONRS></SIGNONMSGSRSV1>
+<BANKMSGSRSV1>
+<STMTTRNRS>
+<TRNUID>1
+<STATUS><CODE>0<SEVERITY>INFO</STATUS>
+<STMTRS>
+<CURDEF>USD
+<BANKACCTFROM><BANKID>000000000<ACCTID>8ff715e70d8f79f140b5<ACCTTYPE>CHECKING</BANKACCTFROM>
+<BANKTRANLIST>
+<DTSTART>20261101000000[0:GMT]
+<DTEND>20261130235959[0:GMT]
+<STMTTRN><TRNTYPE>CREDIT<DTPOSTED>20261102000000[0:GMT]<TRNAMT>100<FITID>ff7368ead129f77293b7b3fb49a1f6eb<NAME>Bob<MEMO>Payment from Bob: 100.000000 eip155:31337/erc7984:0x00000000000000000000000000000000000000c1, transaction 0x01, block 1</STMTTRN>
+<STMTTRN><TRNTYPE>DEBIT<DTPOSTED>20261103000000[0:GMT]<TRNAMT>-30<FITID>de27c794a57c21c101e598142c7a2061<NAME>Bob<MEMO>Payment to Bob: -30.000000 eip155:31337/erc7984:0x00000000000000000000000000000000000000c1, transaction 0x01, block 1</STMTTRN>
+</BANKTRANLIST>
+<LEDGERBAL><BALAMT>70<DTASOF>20261130235959[0:GMT]</LEDGERBAL>
+</STMTRS>
+</STMTTRNRS>
+</BANKMSGSRSV1>
+</OFX>
+
+### books: rounded to two
+$ cbooks books --read ~/november --out ~/no --currency USD --round=two
+(on standard error)
+--round is a number of decimal places, 0 to 5, not two
+(it ends with 1)
+
+### books: rounded, and no statement
+$ cbooks books --read ~/november --out ~/no --round 2
+(on standard error)
+--round is for bank statements: give --currency as well
+(it ends with 1)
+
+### books: two currencies for which
+$ cbooks books --read ~/november --out ~/no --currency USD --currency eip155:31337/erc7984:0x00000000000000000000000000000000000000c2=EUR
+(on standard error)
+--currency is one currency, or one for each token, as <asset>=USD
+(it ends with 1)
+
+### books: with an invoice known by its amount alone
+$ cbooks books --read ~/november --out ~/b14 --requests ~/guess
+2 movements: ledger.csv, journal.csv in ~/b14
+A GUESS: INVOICE INV-100: taken as paid by 100.000000 at 2026-11-02T00:00:00Z (0x01), which says nothing of what it is for: only its amount fits
+(it ends with 0)
+
+### books: with bank statements
+$ cbooks books --read ~/november --out ~/b3 --currency USD --round 2
+2 movements: ledger.csv, journal.csv, statement.camt053.xml, statement.ofx in ~/b3
+(it ends with 0)
+(~/b3/statement.ofx)
+OFXHEADER:100
+DATA:OFXSGML
+VERSION:102
+SECURITY:NONE
+ENCODING:USASCII
+CHARSET:1252
+COMPRESSION:NONE
+OLDFILEUID:NONE
+NEWFILEUID:NONE
+
+<OFX>
+<SIGNONMSGSRSV1><SONRS><STATUS><CODE>0<SEVERITY>INFO</STATUS><DTSERVER>(now)[0:GMT]<LANGUAGE>ENG</SONRS></SIGNONMSGSRSV1>
+<BANKMSGSRSV1>
+<STMTTRNRS>
+<TRNUID>1
+<STATUS><CODE>0<SEVERITY>INFO</STATUS>
+<STMTRS>
+<CURDEF>USD
+<BANKACCTFROM><BANKID>000000000<ACCTID>8ff715e70d8f79f140b5<ACCTTYPE>CHECKING</BANKACCTFROM>
+<BANKTRANLIST>
+<DTSTART>20261101000000[0:GMT]
+<DTEND>20261130235959[0:GMT]
+<STMTTRN><TRNTYPE>CREDIT<DTPOSTED>20261102000000[0:GMT]<TRNAMT>100.00<FITID>ff7368ead129f77293b7b3fb49a1f6eb<NAME>Bob<MEMO>Payment from Bob: 100.000000 eip155:31337/erc7984:0x00000000000000000000000000000000000000c1, transaction 0x01, block 1</STMTTRN>
+<STMTTRN><TRNTYPE>DEBIT<DTPOSTED>20261103000000[0:GMT]<TRNAMT>-30.00<FITID>de27c794a57c21c101e598142c7a2061<NAME>Bob<MEMO>Payment to Bob: -30.000000 eip155:31337/erc7984:0x00000000000000000000000000000000000000c1, transaction 0x01, block 1</STMTTRN>
+</BANKTRANLIST>
+<LEDGERBAL><BALAMT>70.00<DTASOF>20261130235959[0:GMT]</LEDGERBAL>
+</STMTRS>
+</STMTTRNRS>
+</BANKMSGSRSV1>
+</OFX>
+
+### books: with names, a plan and a chart
+$ cbooks books --read ~/november --out ~/b2 --names ~/names.txt --plan ~/plan.txt --chart ~/chart.json
+2 movements: ledger.csv, journal.csv in ~/b2
+PROBLEM: NOT IN PLAN: receive Bob the builder 100.000000, at 2026-11-02T00:00:00Z
+PROBLEM: IN PLAN, NOT DONE: pay Ann 12
+(it ends with 2)
+(~/b2/journal.csv)
+rail,date,journal,narration,account,debit,credit,party,reference,asset
+fake,2026-11-02,FAKE-202611-0001,Payment from Bob the builder,Stablecoin - Fake private,100.000000,,Bob the builder,0x01,eip155:31337/erc7984:0x00000000000000000000000000000000000000c1
+fake,2026-11-02,FAKE-202611-0001,Payment from Bob the builder,Customer receipts,,100.000000,Bob the builder,0x01,eip155:31337/erc7984:0x00000000000000000000000000000000000000c1
+fake,2026-11-03,FAKE-202611-0002,Payment to Bob the builder,6100 Contractors,30.000000,,Bob the builder,0x01,eip155:31337/erc7984:0x00000000000000000000000000000000000000c1
+fake,2026-11-03,FAKE-202611-0002,Payment to Bob the builder,Stablecoin - Fake private,,30.000000,Bob the builder,0x01,eip155:31337/erc7984:0x00000000000000000000000000000000000000c1
+(~/b2/ledger.csv)
+rail,token,account,time_utc,block,transaction,movement,visibility,party,amount,balance_after,matched,checks,network,family,asset,account_id,grant,reads,reference
+fake,0x00000000000000000000000000000000000000c1,0x00000000000000000000000000000000000000a1,2026-11-02T00:00:00Z,1,0x01,received,private,Bob the builder,100.000000,-,NOT IN PLAN: receive Bob the builder,two reads agree,eip155:31337,decrypt,eip155:31337/erc7984:0x00000000000000000000000000000000000000c1,eip155:31337:0x00000000000000000000000000000000000000a1,urn:uuid:grant,"transfer: 100.000000 (made up for the test, a) | balance step: 100.000000 (made up for the test, b)",
+fake,0x00000000000000000000000000000000000000c1,0x00000000000000000000000000000000000000a1,2026-11-03T00:00:00Z,1,0x01,paid,private,Bob the builder,-30.000000,-,plan: pay Bob the builder,two reads agree,eip155:31337,decrypt,eip155:31337/erc7984:0x00000000000000000000000000000000000000c1,eip155:31337:0x00000000000000000000000000000000000000a1,urn:uuid:grant,"transfer: -30.000000 (made up for the test, a) | balance step: -30.000000 (made up for the test, b)",
+
+### books: with the invoices
+$ cbooks books --read ~/paid --out ~/b11 --requests ~/asked
+3 movements: ledger.csv, journal.csv in ~/b11
+PROBLEM: NO INVOICE for the payment of 100.000000 at 2026-11-02T00:00:00Z (0x01)
+(it ends with 2)
+(~/b11/ledger.csv)
+rail,token,account,time_utc,block,transaction,movement,visibility,party,amount,balance_after,matched,checks,network,family,asset,account_id,grant,reads,reference
+fake,0x00000000000000000000000000000000000000c1,0x00000000000000000000000000000000000000a1,2026-11-02T00:00:00Z,1,0x01,received,private,Bob,100.000000,-,-,two reads agree,eip155:31337,decrypt,eip155:31337/erc7984:0x00000000000000000000000000000000000000c1,eip155:31337:0x00000000000000000000000000000000000000a1,urn:uuid:grant,"transfer: 100.000000 (made up for the test, a) | balance step: 100.000000 (made up for the test, b)",
+fake,0x00000000000000000000000000000000000000c1,0x0000000000000000000000000000000000000010,2026-11-04T00:00:00Z,1,0x110,received,private,Bob,40.000000,-,invoice INV-1,two reads agree,eip155:31337,decrypt,eip155:31337/erc7984:0x00000000000000000000000000000000000000c1,eip155:31337:0x00000000000000000000000000000000000000a1,urn:uuid:grant,"transfer: 40.000000 (made up for the test, a) | balance step: 40.000000 (made up for the test, b)",INV-1
+fake,0x00000000000000000000000000000000000000c1,0x0000000000000000000000000000000000000011,2026-11-05T00:00:00Z,1,0x111,received,private,Bob,40.000000,-,invoice INV-2,two reads agree,eip155:31337,decrypt,eip155:31337/erc7984:0x00000000000000000000000000000000000000c1,eip155:31337:0x00000000000000000000000000000000000000a1,urn:uuid:grant,"transfer: 40.000000 (made up for the test, a) | balance step: 40.000000 (made up for the test, b)",INV-2
+
+### check: it is live
+$ cbooks check --grant ~/grant.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=good --adapters (core)/test/
+live: the fake ledger says so
+(it ends with 0)
+
+### check: it is not
+$ cbooks check --grant ~/grant.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=revoked --adapters (core)/test/
+NOT LIVE: the fake ledger says so
+(it ends with 2)
+
+### check: it is, until some day
+$ cbooks check --grant ~/grant.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=ends --adapters (core)/test/
+live until 2036-01-01T00:00:00Z: the fake ledger says so
+(it ends with 0)
+
+### conform: a case that is none
+$ cbooks conform ~/grant.json
+(on standard error)
+NOT READ (request-invalid): ~/grant.json does not follow the specification: (top) must have required property 'adapter'; (top) must have required property 'cases'; (top) must NOT have additional properties; (top) must NOT have additional properties
+(it ends with 1)
+
+### conform: a reader there is not
+$ cbooks conform ~/none.json --adapters (core)/test/
+(on standard error)
+no adapter named no-such-reader
+(it ends with 1)
+
+### conform: all of it
+$ cbooks conform ~/right.json --out ~/cases --adapters (core)/test/
+      read again by its proof, with no key: the same; and 2 changes to the proof
+      and shown less of it, with no key: totals, balances, at least, never below; each the same, and changed
+PASS  a month
+PASS  with another's key
+PASS  after it was removed
+PASS  it is live
+PASS  with a problem
+5 of 5 cases passed
+(on standard error)
+this proof opens nothing here
+this proof opens nothing here
+this proof opens nothing here
+this proof opens nothing here
+this proof opens nothing here
+the ledger no longer names this reader
+(it ends with 0)
+
+### conform: each thing that can be wrong
+$ cbooks conform ~/wrong.json --adapters (core)/test/
+FAIL  other movements: movements [["received","100.000000"],["paid","-30.000000"]], expected [["received","100.000000"]]
+FAIL  another closing: closing 70.000000, expected 71
+FAIL  none reported: closing (none reported), expected 70.000000
+FAIL  more balances: 1 balance stated, expected 2
+FAIL  one that makes no proof: it made no proof: and does not say why
+FAIL  other parties: parties ["Bob","Bob"], expected ["Bob"]
+FAIL  other fees: fees ["0.000021"], expected ["1"]
+FAIL  no fees: fees undefined, expected ["1"]
+FAIL  other references: references ["",""], expected ["INV-1"]
+FAIL  more problems: 1 problem, expected 0: one account could not be read
+FAIL  read, where it is to be refused: expected access-refused, but it was read
+FAIL  refused otherwise: expected access-refused, got material-refused: this key does not open the account
+FAIL  refused, where it is to be read: material-refused: this key does not open the account
+FAIL  not live: live false, expected true: the fake ledger says so
+FAIL  missing case: fake-key: a read with material that is not the grant's
+0 of 14 cases passed; 1 required case missing
+(on standard error)
+this key does not open the account
+this key does not open the account
+(it ends with 1)
+
+### conform: less than a month once a method, but where the network is at hand
+$ cbooks conform ~/remote.json --adapters (core)/test/
+      read again by its proof, with no key: the same; and 0 changes to the proof
+FAIL  the same, 1: it made no proof of totals: it proves whole months only; its proof of balances does not show the same: it says of eip155:31337/erc7984:0x00000000000000000000000000000000000000c1 on eip155:31337:0x00000000000000000000000000000000000000a1, held at the end 70.000000, and on the network it is 71.000000; a proof of at least 70.000000 shows 70.000001; a proof of never below 0.000000 shows 0.000001; it made a proof of never below 0.000001, and it was 0.000000
+      read again by its proof, with no key: the same; and 0 changes to the proof
+PASS  the same, 2
+      read again by its proof, with no key: the same; and 0 changes to the proof
+PASS  the same, 3
+      read again by its proof, with no key: the same; and 0 changes to the proof
+FAIL  the same, 4: it made no proof of totals: it proves whole months only; its proof of balances does not show the same: it says of eip155:31337/erc7984:0x00000000000000000000000000000000000000c1 on eip155:31337:0x00000000000000000000000000000000000000a1, held at the end 70.000000, and on the network it is 71.000000; a proof of at least 70.000000 shows 70.000001; a proof of never below 0.000000 shows 0.000001; it made a proof of never below 0.000001, and it was 0.000000
+FAIL  missing case: fake-key: a read with material that is not the grant's
+FAIL  missing case: fake-key: a read after access was removed
+2 of 4 cases passed; 2 required cases missing
+(on standard error)
+this proof opens nothing here
+this proof opens nothing here
+this proof opens nothing here
+this proof opens nothing here
+(it ends with 1)
+
+### conform: one method of two with what it must bring
+$ cbooks conform ~/two.json --adapters (core)/test/
+PASS  with another's key
+PASS  after it was removed
+PASS  everyone's
+FAIL  missing case: fake-auditor: a read with material that is not the grant's
+FAIL  missing case: fake-auditor: a read of what came after access was removed, finding none of it
+3 of 3 cases passed; 2 required cases missing
+(on standard error)
+the ledger no longer names this reader
+(it ends with 1)
+
+### conform: only money in
+$ cbooks conform ~/in.json --adapters (core)/test/
+FAIL  in: movements [["received","100.000000"],["paid","-30.000000"]], expected [["received","100.000000"]]
+FAIL  missing case: a month with money in and money out
+FAIL  missing case: fake-key: a read with material that is not the grant's
+FAIL  missing case: fake-key: a read after access was removed
+0 of 1 cases passed; 3 required cases missing
+(it ends with 1)
+
+### conform: only money out
+$ cbooks conform ~/out.json --adapters (core)/test/
+FAIL  out: movements [["received","100.000000"],["paid","-30.000000"]], expected [["paid","-30.000000"]]
+FAIL  missing case: a month with money in and money out
+FAIL  missing case: fake-key: a read with material that is not the grant's
+FAIL  missing case: fake-key: a read after access was removed
+0 of 1 cases passed; 3 required cases missing
+(it ends with 1)
+
+### conform: readers with a fault in their proofs
+$ cbooks conform ~/faults.json --adapters (core)/test/
+      read again by its proof, with no key: the same; and 6 changes to the proof
+FAIL  numbers it is told: its proof changed at deep.0.n reads other books: the books show received 100.000000 at 2026-11-02T00:00:00Z in 0x01, and the network has it otherwise: 121 111 111 111 111 111 111 111 111 111 111; its proof changed at deep.2.n reads other books: the books show received 100.000000 at 2026-11-02T00:00:00Z in 0x01, and the network has it otherwise: 111 111 121 111 111 111 111 111 111 111 111; its proof changed at deep.4.n reads other books: the books show received 100.000000 at 2026-11-02T00:00:00Z in 0x01, and the network has it otherwise: 111 111 111 111 121 111 111 111 111 111 111; its proof changed at deep.6.n reads other books: the books show received 100.000000 at 2026-11-02T00:00:00Z in 0x01, and the network has it otherwise: 111 111 111 111 111 111 121 111 111 111 111; its proof changed at deep.8.n reads other books: the books show received 100.000000 at 2026-11-02T00:00:00Z in 0x01, and the network has it otherwise: 111 111 111 111 111 111 111 111 121 111 111; its proof changed at deep.10.n reads other books: the books show received 100.000000 at 2026-11-02T00:00:00Z in 0x01, and the network has it otherwise: 111 111 111 111 111 111 111 111 111 111 121
+      read again by its proof, with no key: the same; and 2 changes to the proof
+FAIL  amounts it is told: its proof changed at amounts.0 reads other books: the books show received 100.000000 at 2026-11-02T00:00:00Z in 0x01, and on the network it is 100.010000; its proof changed at amounts.1 reads other books: the books show paid -30.000000 at 2026-11-03T00:00:00Z in 0x01, and on the network it is -30.010000
+FAIL  a payment it hides: read again by its proof it is not the same: the network has a movement the books do not show: paid -30.000000 at 2026-11-03T00:00:00Z in 0x01; the books take eip155:31337:0x00000000000000000000000000000000000000a1 in eip155:31337/erc7984:0x00000000000000000000000000000000000000c1 from 0 to 100.000000, and on the network it went from 0 to 70.000000
+FAIL  a proof that opens less: read again by its proof it is not the same: the books show paid -30.000000 at 2026-11-03T00:00:00Z in 0x01, and the proof does not open it: the proof says nothing of it; the books take eip155:31337:0x00000000000000000000000000000000000000a1 in eip155:31337/erc7984:0x00000000000000000000000000000000000000c1 from 0 to 70.000000, and the proof shows no balance; 2026-11-03T00:00:00Z paid 0: COULD NOT READ: the proof says nothing of it
+      read again by its proof, with no key: the same; and 0 changes to the proof
+FAIL  less than a month: it made no proof of totals: it proves whole months only; its proof of balances does not show the same: it says of eip155:31337/erc7984:0x00000000000000000000000000000000000000c1 on eip155:31337:0x00000000000000000000000000000000000000a1, held at the end 70.000000, and on the network it is 71.000000; a proof of at least 70.000000 shows 70.000001; a proof of never below 0.000000 shows 0.000001; it made a proof of never below 0.000001, and it was 0.000000
+      read again by its proof, with no key: the same; and 2 changes to the proof
+      and shown less of it, with no key: at least, never below; each the same, and changed
+FAIL  less than a month, as it is told: its proof of totals, changed at deep.4.n, shows something else: it says of eip155:31337/erc7984:0x00000000000000000000000000000000000000c1 on eip155:31337:0x00000000000000000000000000000000000000a1, held at the end 70.000000, and on the network it is 80.000000; its proof of totals, changed at deep.10.n, shows something else: it says of eip155:31337/erc7984:0x00000000000000000000000000000000000000c1 on eip155:31337:0x00000000000000000000000000000000000000a1, held at the end 70.000000, and on the network it is 80.000000; its proof of balances does not show the same: not shown: of eip155:31337/erc7984:0x00000000000000000000000000000000000000c1 on eip155:31337:0x00000000000000000000000000000000000000a1, held at the end: 70.000000
+FAIL  missing case: fake-key: a read with material that is not the grant's
+FAIL  missing case: fake-key: a read after access was removed
+0 of 6 cases passed; 2 required cases missing
+(on standard error)
+this proof opens nothing here
+this proof opens nothing here
+this proof opens nothing here
+this proof opens nothing here
+this proof opens nothing here
+this proof is of another amount
+this proof is of another amount
+this proof opens nothing here
+this proof is of another amount
+this proof is of another amount
+(it ends with 1)
+
+### conform: what
+$ cbooks conform
+(on standard error)
+cbooks conform <case.json>
+(it ends with 1)
+
+### conform: what came after it was removed
+$ cbooks conform ~/forward.json --adapters (core)/test/
+PASS  everyone's
+PASS  with another's key
+PASS  after it was removed
+3 of 3 cases passed
+(it ends with 0)
+
+### conform: what was held before is no movement
+$ cbooks conform ~/held.json --adapters (core)/test/
+FAIL  the movements: movements [["received","100.000000"],["paid","-30.000000"]], expected []
+FAIL  their references: references ["",""], expected ["x"]
+FAIL  missing case: a month with money in and money out
+FAIL  missing case: fake-key: a read with material that is not the grant's
+FAIL  missing case: fake-key: a read after access was removed
+0 of 2 cases passed; 3 required cases missing
+(it ends with 1)
+
+### drop: one it ends from then on
+$ cbooks drop --holder ~/holder --grant everyone
+dropped, with what opens it, and every access under it. What was readable stays readable to any other copy of the key.
+(it ends with 0)
+
+### drop: one the network can end
+$ cbooks drop --holder ~/holder --grant urn:uuid:grant --why "the year is over"
+dropped, with what opens it, and every access under it. The owner can also remove this reader on the network.
+(it ends with 0)
+
+### follow: a word for how often
+$ cbooks follow --sources ~/follow.json --state ~/f3 --every often --adapters (core)/test/
+(on standard error)
+--every is a number of seconds, 1 or more, not often
+(it ends with 1)
+
+### follow: every second, until it is stopped
+$ cbooks follow --sources ~/follow.json --state ~/f4 --every 1 --adapters (core)/test/
+(now) eip155:31337/erc7984:0x00000000000000000000000000000000000000c1: 1 added, kept to block 101 ((now))
+(now) eip155:31337/erc7984:0x00000000000000000000000000000000000000c1: 2 added, kept to block 102 ((now))
+(it ends with 0)
+
+### follow: never
+$ cbooks follow --sources ~/follow.json --state ~/f3 --every 0 --adapters (core)/test/
+(on standard error)
+--every is a number of seconds, 1 or more, not 0
+(it ends with 1)
+
+### follow: now and then, and once
+$ cbooks follow --sources ~/follow.json --state ~/f3 --every 60 --once --adapters (core)/test/
+(on standard error)
+give --every or --once, not both
+(it ends with 1)
+
+### follow: nowhere
+$ cbooks follow --sources ~/follow.json --once --adapters (core)/test/
+(on standard error)
+missing --state
+(it ends with 1)
+
+### follow: once
+$ cbooks follow --sources ~/follow.json --state ~/f1 --once --adapters (core)/test/
+(now) eip155:31337/erc7984:0x00000000000000000000000000000000000000c1: 1 added, kept to block 101 ((now))
+(it ends with 0)
+
+### follow: one that fails
+$ cbooks follow --sources ~/follow-bad.json --state ~/f2 --once --adapters (core)/test/
+(now) eip155:31337/erc7984:0x00000000000000000000000000000000000000c1: endpoint-failed: no answer from http://127.0.0.1:1
+(it ends with 1)
+
+### follow: two, of which one fails
+$ cbooks follow --sources ~/follow-two.json --state ~/f5 --once --adapters (core)/test/
+(now) eip155:31337/erc7984:0x00000000000000000000000000000000000000c1: 1 added, kept to block 101 ((now))
+(now) eip155:31337/erc7984:0x00000000000000000000000000000000000000c2: endpoint-failed: no answer from http://127.0.0.1:1
+(it ends with 1)
+
+### follow: what
+$ cbooks follow --state ~/followed
+(on standard error)
+missing --sources
+(it ends with 1)
+
+### follow: what is no list
+$ cbooks follow --sources ~/grant.json --state ~/f3 --once --adapters (core)/test/
+(on standard error)
+NOT READ (request-invalid): ~/grant.json does not follow the specification: (top) must have required property 'sources'; (top) must NOT have additional properties; (top) must NOT have additional properties; (top) must NOT have additional properties
+(it ends with 1)
+
+### give: a month
+$ cbooks give --holder ~/holder --grant grant --to Ann --expires 2036-01-01 --month 2026-11
+urn:uuid:(id 1)
+Ann may see eip155:31337:0x00000000000000000000000000000000000000a1, eip155:31337/erc7984:0x00000000000000000000000000000000000000c1, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z, until 2036-01-01T00:00:00Z
+(it ends with 0)
+
+### give: and never seen
+$ cbooks give --holder ~/holder --grant urn:uuid:grant --to Hal --expires 2036-01-01
+urn:uuid:(id 1)
+Hal may see eip155:31337:0x00000000000000000000000000000000000000a1, eip155:31337/erc7984:0x00000000000000000000000000000000000000c1, 2026-01-01T00:00:00Z to now and on, until 2036-01-01T00:00:00Z
+(it ends with 0)
+
+### give: by too little of its name
+$ cbooks give --holder ~/holder --grant gran --to Ann --expires 2036-01-01
+(on standard error)
+no grant gran here
+(it ends with 1)
+
+### give: by what two begin with
+$ cbooks give --holder ~/holder --grant everyon --to Ann --expires 2036-01-01
+(on standard error)
+everyon begins 2 ids: give more of it
+(it ends with 1)
+
+### give: every account
+$ cbooks give --holder ~/holder --grant everyone --to Ida --expires 2036-01-01 --until 2026-12-01
+urn:uuid:(id 1)
+Ida may see every account, eip155:31337/erc7984:0x00000000000000000000000000000000000000c1, 2026-01-01T00:00:00Z to 2026-12-01T00:00:00Z, until 2036-01-01T00:00:00Z
+(it ends with 0)
+
+### give: every asset
+$ cbooks give --holder ~/holder --grant urn:uuid:wide --to Jon --expires 2036-01-01 --until 2026-12-01
+urn:uuid:(id 1)
+Jon may see eip155:31337:0x00000000000000000000000000000000000000a1, every asset, 2026-01-01T00:00:00Z to 2026-12-01T00:00:00Z, until 2036-01-01T00:00:00Z
+(it ends with 0)
+
+### give: every movement, by its name
+$ cbooks give --holder ~/holder --grant urn:uuid:grant --to Eve --expires 2036-01-01 --shows movements
+urn:uuid:(id 1)
+Eve may see eip155:31337:0x00000000000000000000000000000000000000a1, eip155:31337/erc7984:0x00000000000000000000000000000000000000c1, 2026-01-01T00:00:00Z to now and on, until 2036-01-01T00:00:00Z
+(it ends with 0)
+
+### give: for how long
+$ cbooks give --holder ~/holder --grant urn:uuid:grant --to Ann
+(on standard error)
+missing --expires
+(it ends with 1)
+
+### give: less in some way
+$ cbooks give --holder ~/holder --grant urn:uuid:grant --to Ann --expires 2036-01-01 --shows half
+(on standard error)
+--shows takes totals or balances, not half
+(it ends with 1)
+
+### give: less in two ways
+$ cbooks give --holder ~/holder --grant urn:uuid:grant --to Ann --expires 2036-01-01 --shows totals --at-least 5
+(on standard error)
+one of --shows, --at-least and --never-below, not more
+(it ends with 1)
+
+### give: of a grant there is not
+$ cbooks give --holder ~/holder --grant nothing --to Ann --expires 2036-01-01
+(on standard error)
+no grant nothing here
+(it ends with 1)
+
+### give: of what
+$ cbooks give --holder ~/holder --to Ann --expires 2036-01-01
+(on standard error)
+missing --grant
+(it ends with 1)
+
+### give: one account of everyone's
+$ cbooks give --holder ~/holder --grant everyone --to Fay --expires 2036-01-01 --month 2026-11 --account eip155:31337:0x00000000000000000000000000000000000000b2
+urn:uuid:(id 1)
+Fay may see eip155:31337:0x00000000000000000000000000000000000000b2, eip155:31337/erc7984:0x00000000000000000000000000000000000000c1, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z, until 2036-01-01T00:00:00Z
+(it ends with 0)
+
+### give: that never less was
+$ cbooks give --holder ~/holder --grant urn:uuid:grant --to Dan --expires 2036-01-01 --month 2026-11 --never-below 0
+urn:uuid:(id 1)
+Dan may see only that never less than 0 is held in eip155:31337:0x00000000000000000000000000000000000000a1, eip155:31337/erc7984:0x00000000000000000000000000000000000000c1, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z, until 2036-01-01T00:00:00Z
+(it ends with 0)
+
+### give: that so much is held
+$ cbooks give --holder ~/holder --grant urn:uuid:grant --to Cat --expires 2036-01-01 --from 2026-11-01 --until 2026-12-01 --account eip155:31337:0x00000000000000000000000000000000000000a1 --asset eip155:31337/erc7984:0x00000000000000000000000000000000000000c1 --at-least 50
+urn:uuid:(id 1)
+Cat may see only that at least 50 is held in eip155:31337:0x00000000000000000000000000000000000000a1, eip155:31337/erc7984:0x00000000000000000000000000000000000000c1, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z, until 2036-01-01T00:00:00Z
+(it ends with 0)
+
+### give: the totals
+$ cbooks give --holder ~/holder --grant urn:uuid:grant --to Ben --expires 2036-01-01 --month 2026-11 --shows totals
+urn:uuid:(id 1)
+Ben may see only the totals of eip155:31337:0x00000000000000000000000000000000000000a1, eip155:31337/erc7984:0x00000000000000000000000000000000000000c1, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z, until 2036-01-01T00:00:00Z
+(it ends with 0)
+
+### give: the totals of two assets
+$ cbooks give --holder ~/holder --grant urn:uuid:both --to Kim --expires 2036-01-01 --month 2026-11 --shows totals
+urn:uuid:(id 1)
+Kim may see only the totals of eip155:31337:0x00000000000000000000000000000000000000a1, eip155:31337/erc7984:0x00000000000000000000000000000000000000c1, eip155:31337/erc7984:0x00000000000000000000000000000000000000c2, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z, until 2036-01-01T00:00:00Z
+(it ends with 0)
+
+### give: to whom
+$ cbooks give --holder ~/holder --grant urn:uuid:grant --expires 2036-01-01
+(on standard error)
+missing --to
+(it ends with 1)
+
+### give: two assets
+$ cbooks give --holder ~/holder --grant urn:uuid:both --to Gil --expires 2036-01-01 --asset eip155:31337/erc7984:0x00000000000000000000000000000000000000c1 --asset eip155:31337/erc7984:0x00000000000000000000000000000000000000c2
+urn:uuid:(id 1)
+Gil may see eip155:31337:0x00000000000000000000000000000000000000a1, eip155:31337/erc7984:0x00000000000000000000000000000000000000c1, eip155:31337/erc7984:0x00000000000000000000000000000000000000c2, 2026-01-01T00:00:00Z to now and on, until 2036-01-01T00:00:00Z
+(it ends with 0)
+
+### give: until some day
+$ cbooks give --holder ~/holder --grant urn:uuid:grant --to Ann --expires soon
+(on standard error)
+not a time: soon
+(it ends with 1)
+
+### hold: a new holder
+$ cbooks hold --holder ~/holder --grant ~/grant.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=good --adapters (core)/test/ --keys ~/keys --name Acme
+Acme holds urn:uuid:grant. Keep ~/keys safe and apart: without it nothing held here opens.
+Its views are sealed with the key sha256:(digest 1): tell whoever receives them, once.
+(it ends with 0)
+
+### hold: another grant
+$ cbooks hold --holder ~/holder --grant ~/both.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=ledger --adapters (core)/test/ --keys ~/keys --name Acme
+Acme holds urn:uuid:both. Keep ~/keys safe and apart: without it nothing held here opens.
+Its views are sealed with the key sha256:(digest 1): tell whoever receives them, once.
+(it ends with 0)
+
+### hold: another name
+$ cbooks hold --holder ~/holder --grant ~/both.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=ledger --adapters (core)/test/ --keys ~/keys --name Other
+(on standard error)
+the holder has its name already: Acme
+(it ends with 1)
+
+### hold: everyone's
+$ cbooks hold --holder ~/holder --keys ~/keys --grant ~/everyone.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=ledger --adapters (core)/test/ --endpoint http://localhost:1
+Acme holds urn:uuid:everyone. Keep ~/keys safe and apart: without it nothing held here opens.
+Its views are sealed with the key sha256:(digest 1): tell whoever receives them, once.
+(it ends with 0)
+
+### hold: no keys
+$ cbooks hold --holder ~/holder --grant ~/both.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=ledger --adapters (core)/test/
+(on standard error)
+missing --keys
+(it ends with 1)
+
+### hold: no name
+$ cbooks hold --holder ~/holder --grant ~/grant.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=good --adapters (core)/test/ --keys ~/keys
+(on standard error)
+a new holder needs a --name: it is on every view
+(it ends with 1)
+
+### hold: one that names no asset
+$ cbooks hold --holder ~/holder --grant ~/wide.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=good --adapters (core)/test/ --keys ~/keys
+Acme holds urn:uuid:wide. Keep ~/keys safe and apart: without it nothing held here opens.
+Its views are sealed with the key sha256:(digest 1): tell whoever receives them, once.
+(it ends with 0)
+
+### hold: one whose name begins the same
+$ cbooks hold --holder ~/holder --grant ~/everyones.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=good --adapters (core)/test/ --keys ~/keys
+Acme holds urn:uuid:everyones. Keep ~/keys safe and apart: without it nothing held here opens.
+Its views are sealed with the key sha256:(digest 1): tell whoever receives them, once.
+(it ends with 0)
+
+### hold: the keys inside
+$ cbooks hold --holder ~/holder --grant ~/grant.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=good --adapters (core)/test/ --keys ~/holder/keys --name Acme
+(on standard error)
+keep the keys outside the holder's folder: a copy of it would otherwise carry what opens it
+(it ends with 1)
+
+### hold: where
+$ cbooks hold --grant ~/grant.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=good --adapters (core)/test/
+(on standard error)
+missing --holder
+(it ends with 1)
+
+### hold: with keys that are not its own
+$ cbooks hold --holder ~/holder --grant ~/both.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=ledger --adapters (core)/test/ --keys ~/other-keys
+(on standard error)
+NOT DONE: no holder.key in ~/other-keys: without it nothing held here opens
+(it ends with 1)
+
+### invoices: how they stand
+$ cbooks invoices --read ~/paid --read ~/november --requests ~/asked --out ~/i1 --names ~/names.txt
+INV-1  PAID  40.000000 of 40, Bob, due 2026-11-20; known by its own address
+INV-2  PAID  40.000000 of 40; known by its own address
+PROBLEM: NO INVOICE for the payment of 100.000000 at 2026-11-02T00:00:00Z (0x01)
+as of 2026-12-01T00:00:00Z; invoices.csv in ~/i1
+(it ends with 2)
+(~/i1/invoices.csv)
+invoice,payer,asset,amount,issued,due,received,status,payments,known_by
+INV-1,Bob,eip155:31337/erc7984:0x00000000000000000000000000000000000000c1,40,(today),2026-11-20,40.000000,paid,0x110,its own address
+INV-2,,eip155:31337/erc7984:0x00000000000000000000000000000000000000c1,40,(today),,40.000000,paid,0x111,its own address
+
+### invoices: none were asked
+$ cbooks invoices --read ~/paid --requests ~/none --out ~/no
+(on standard error)
+no requests in ~/none
+(it ends with 1)
+
+### invoices: of nothing
+$ cbooks invoices --requests ~ --out x
+(on standard error)
+missing --read
+(it ends with 1)
+
+### invoices: one known by its amount alone
+$ cbooks invoices --read ~/november --requests ~/guess --out ~/i6
+INV-100  PAID  100.000000 of 100, Bob; known by its amount alone
+A GUESS: INVOICE INV-100: taken as paid by 100.000000 at 2026-11-02T00:00:00Z (0x01), which says nothing of what it is for: only its amount fits
+as of 2026-12-01T00:00:00Z; invoices.csv in ~/i6
+(it ends with 0)
+
+### invoices: one whose amount fits, paid by someone else
+$ cbooks invoices --read ~/november --requests ~/guess --names ~/names.txt --out ~/i7
+INV-100  UNPAID  0 of 100, Bob
+PROBLEM: NO INVOICE for the payment of 100.000000 at 2026-11-02T00:00:00Z (0x01)
+as of 2026-12-01T00:00:00Z; invoices.csv in ~/i7
+(it ends with 2)
+
+### invoices: requests that are not there
+$ cbooks invoices --read ~/paid --requests ~/nowhere --out ~/no
+(on standard error)
+NOT DONE: ~/nowhere is not there
+(it ends with 1)
+
+### invoices: the same read twice
+$ cbooks invoices --read ~/paid --read ~/paid --requests ~/asked --out ~/i2
+INV-1  PAID  40.000000 of 40, Bob, due 2026-11-20; known by its own address
+INV-2  PAID  40.000000 of 40; known by its own address
+PROBLEM: NO INVOICE for the payment of 100.000000 at 2026-11-02T00:00:00Z (0x01)
+as of 2026-12-01T00:00:00Z; invoices.csv in ~/i2
+(it ends with 2)
+(~/i2/invoices.csv)
+invoice,payer,asset,amount,issued,due,received,status,payments,known_by
+INV-1,Bob,eip155:31337/erc7984:0x00000000000000000000000000000000000000c1,40,(today),2026-11-20,40.000000,paid,0x110,its own address
+INV-2,,eip155:31337/erc7984:0x00000000000000000000000000000000000000c1,40,(today),,40.000000,paid,0x111,its own address
+
+### invoices: two alike, in a read given twice
+$ cbooks invoices --read ~/twins --read ~/twins --requests ~/asked --out ~/deep/i5
+INV-1  OVERDUE  0 of 40, Bob, due 2026-11-20
+INV-2  UNPAID  0 of 40
+PROBLEM: NO INVOICE for the payment of 100.000000 at 2026-11-02T00:00:00Z (0x01)
+PROBLEM: NO INVOICE for the payment of 100.000000 at 2026-11-02T00:00:00Z (0x01)
+as of 2026-12-01T00:00:00Z; invoices.csv in ~/deep/i5
+(it ends with 2)
+
+### invoices: two months, the later first
+$ cbooks invoices --read ~/unnamed --read ~/october --requests ~/asked --out ~/i4
+INV-1  OVERDUE  0 of 40, Bob, due 2026-11-20
+INV-2  UNPAID  0 of 40
+PROBLEM: NO INVOICE for the payment of 100.000000 at 2026-10-02T00:00:00Z
+PROBLEM: NO INVOICE for the payment of 100.000000 at 2026-11-02T00:00:00Z
+as of 2026-12-01T00:00:00Z; invoices.csv in ~/i4
+(it ends with 2)
+
+### invoices: with a read's problem
+$ cbooks invoices --read ~/problem --read ~/undoable --requests ~/asked --out ~/i3
+INV-1  OVERDUE  0 of 40, Bob, due 2026-11-20
+INV-2  UNPAID  0 of 40
+PROBLEM: the read in ~/problem: one account could not be read
+PROBLEM: the read in ~/undoable: 1 of its movements was in blocks the network could still undo: read it again
+PROBLEM: NO INVOICE for the payment of 100.000000 at 2026-11-02T00:00:00Z (0x01)
+as of 2026-12-01T00:00:00Z; invoices.csv in ~/i3
+(it ends with 2)
+
+### log: all of it
+$ cbooks log --holder ~/holder
+1  (now)  held urn:uuid:grant (fake-key)
+2  (now)  held urn:uuid:both (fake-key)
+3  (now)  held urn:uuid:everyone (fake-auditor)
+4  (now)  held urn:uuid:everyones (fake-key)
+5  (now)  held urn:uuid:wide (fake-key)
+6  (now)  gave Ann access urn:uuid:(id 1), until 2036-01-01T00:00:00Z
+7  (now)  gave Ben access urn:uuid:(id 2), until 2036-01-01T00:00:00Z
+8  (now)  gave Cat access urn:uuid:(id 3), until 2036-01-01T00:00:00Z
+9  (now)  gave Dan access urn:uuid:(id 4), until 2036-01-01T00:00:00Z
+10  (now)  gave Eve access urn:uuid:(id 5), until 2036-01-01T00:00:00Z
+11  (now)  gave Fay access urn:uuid:(id 6), until 2036-01-01T00:00:00Z
+12  (now)  gave Gil access urn:uuid:(id 7), until 2036-01-01T00:00:00Z
+13  (now)  gave Ida access urn:uuid:(id 8), until 2036-01-01T00:00:00Z
+14  (now)  gave Kim access urn:uuid:(id 9), until 2036-01-01T00:00:00Z
+15  (now)  gave Jon access urn:uuid:(id 10), until 2036-01-01T00:00:00Z
+16  (now)  made Ann the view urn:uuid:(id 11): 2 movements, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z
+17  (now)  made Ann the view urn:uuid:(id 12): 2 movements, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z
+18  (now)  made Ben the view urn:uuid:(id 13): a summary, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z
+19  (now)  made Cat the view urn:uuid:(id 14): a summary, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z
+20  (now)  made Dan the view urn:uuid:(id 15): a summary, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z
+21  (now)  made Fay the view urn:uuid:(id 16): 2 movements, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z
+22  (now)  made Jon the view urn:uuid:(id 17): 2 movements, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z
+23  (now)  made Ida the view urn:uuid:(id 18): 4 movements, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z
+24  (now)  made Kim the view urn:uuid:(id 19): a summary, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z
+25  (now)  made Gil the view urn:uuid:(id 20): 2 movements, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z
+26  (now)  REFUSED Ann: access-refused: this access does not show that: it begins on 2026-11-01T00:00:00Z
+27  (now)  made Eve the view urn:uuid:(id 21): 2 movements, 2026-11-01T00:00:00Z to 2026-11-16T00:00:00Z
+28  (now)  withdrew Ann's access urn:uuid:(id 1): the audit is over
+29  (now)  withdrew Ben's access urn:uuid:(id 2)
+30  (now)  gave Hal access urn:uuid:(id 22), until 2036-01-01T00:00:00Z
+31  (now)  withdrew Hal's access urn:uuid:(id 22)
+32  (now)  REFUSED Ann: access-refused: this access shows nothing: it was withdrawn on (now) (the audit is over)
+33  (now)  dropped urn:uuid:grant: the year is over
+34  (now)  dropped urn:uuid:everyone
+34 entries of Acme, each following the one before; the last is sha256:(digest 1)
+(it ends with 0)
+
+### log: of a view
+$ cbooks log --holder ~/holder --view ~/views/month
+1  (now)  held urn:uuid:grant (fake-key)
+2  (now)  held urn:uuid:both (fake-key)
+3  (now)  held urn:uuid:everyone (fake-auditor)
+4  (now)  held urn:uuid:everyones (fake-key)
+5  (now)  held urn:uuid:wide (fake-key)
+6  (now)  gave Ann access urn:uuid:(id 1), until 2036-01-01T00:00:00Z
+7  (now)  gave Ben access urn:uuid:(id 2), until 2036-01-01T00:00:00Z
+8  (now)  gave Cat access urn:uuid:(id 3), until 2036-01-01T00:00:00Z
+9  (now)  gave Dan access urn:uuid:(id 4), until 2036-01-01T00:00:00Z
+10  (now)  gave Eve access urn:uuid:(id 5), until 2036-01-01T00:00:00Z
+11  (now)  gave Fay access urn:uuid:(id 6), until 2036-01-01T00:00:00Z
+12  (now)  gave Gil access urn:uuid:(id 7), until 2036-01-01T00:00:00Z
+13  (now)  gave Ida access urn:uuid:(id 8), until 2036-01-01T00:00:00Z
+14  (now)  gave Kim access urn:uuid:(id 9), until 2036-01-01T00:00:00Z
+15  (now)  gave Jon access urn:uuid:(id 10), until 2036-01-01T00:00:00Z
+16  (now)  made Ann the view urn:uuid:(id 11): 2 movements, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z
+17  (now)  made Ann the view urn:uuid:(id 12): 2 movements, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z
+18  (now)  made Ben the view urn:uuid:(id 13): a summary, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z
+19  (now)  made Cat the view urn:uuid:(id 14): a summary, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z
+20  (now)  made Dan the view urn:uuid:(id 15): a summary, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z
+21  (now)  made Fay the view urn:uuid:(id 16): 2 movements, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z
+22  (now)  made Jon the view urn:uuid:(id 17): 2 movements, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z
+23  (now)  made Ida the view urn:uuid:(id 18): 4 movements, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z
+24  (now)  made Kim the view urn:uuid:(id 19): a summary, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z
+25  (now)  made Gil the view urn:uuid:(id 20): 2 movements, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z
+26  (now)  REFUSED Ann: access-refused: this access does not show that: it begins on 2026-11-01T00:00:00Z
+27  (now)  made Eve the view urn:uuid:(id 21): 2 movements, 2026-11-01T00:00:00Z to 2026-11-16T00:00:00Z
+28  (now)  withdrew Ann's access urn:uuid:(id 1): the audit is over
+29  (now)  withdrew Ben's access urn:uuid:(id 2)
+30  (now)  gave Hal access urn:uuid:(id 22), until 2036-01-01T00:00:00Z
+31  (now)  withdrew Hal's access urn:uuid:(id 22)
+32  (now)  REFUSED Ann: access-refused: this access shows nothing: it was withdrawn on (now) (the audit is over)
+33  (now)  dropped urn:uuid:grant: the year is over
+34  (now)  dropped urn:uuid:everyone
+34 entries of Acme, each following the one before; the last is sha256:(digest 1)
+it holds the view urn:uuid:(id 11), at entry 16
+(it ends with 0)
+
+### log: of a view it does not hold
+$ cbooks log --holder ~/holder --view ~/views/foreign
+1  (now)  held urn:uuid:grant (fake-key)
+2  (now)  held urn:uuid:both (fake-key)
+3  (now)  held urn:uuid:everyone (fake-auditor)
+4  (now)  held urn:uuid:everyones (fake-key)
+5  (now)  held urn:uuid:wide (fake-key)
+6  (now)  gave Ann access urn:uuid:(id 1), until 2036-01-01T00:00:00Z
+7  (now)  gave Ben access urn:uuid:(id 2), until 2036-01-01T00:00:00Z
+8  (now)  gave Cat access urn:uuid:(id 3), until 2036-01-01T00:00:00Z
+9  (now)  gave Dan access urn:uuid:(id 4), until 2036-01-01T00:00:00Z
+10  (now)  gave Eve access urn:uuid:(id 5), until 2036-01-01T00:00:00Z
+11  (now)  gave Fay access urn:uuid:(id 6), until 2036-01-01T00:00:00Z
+12  (now)  gave Gil access urn:uuid:(id 7), until 2036-01-01T00:00:00Z
+13  (now)  gave Ida access urn:uuid:(id 8), until 2036-01-01T00:00:00Z
+14  (now)  gave Kim access urn:uuid:(id 9), until 2036-01-01T00:00:00Z
+15  (now)  gave Jon access urn:uuid:(id 10), until 2036-01-01T00:00:00Z
+16  (now)  made Ann the view urn:uuid:(id 11): 2 movements, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z
+17  (now)  made Ann the view urn:uuid:(id 12): 2 movements, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z
+18  (now)  made Ben the view urn:uuid:(id 13): a summary, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z
+19  (now)  made Cat the view urn:uuid:(id 14): a summary, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z
+20  (now)  made Dan the view urn:uuid:(id 15): a summary, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z
+21  (now)  made Fay the view urn:uuid:(id 16): 2 movements, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z
+22  (now)  made Jon the view urn:uuid:(id 17): 2 movements, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z
+23  (now)  made Ida the view urn:uuid:(id 18): 4 movements, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z
+24  (now)  made Kim the view urn:uuid:(id 19): a summary, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z
+25  (now)  made Gil the view urn:uuid:(id 20): 2 movements, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z
+26  (now)  REFUSED Ann: access-refused: this access does not show that: it begins on 2026-11-01T00:00:00Z
+27  (now)  made Eve the view urn:uuid:(id 21): 2 movements, 2026-11-01T00:00:00Z to 2026-11-16T00:00:00Z
+28  (now)  withdrew Ann's access urn:uuid:(id 1): the audit is over
+29  (now)  withdrew Ben's access urn:uuid:(id 2)
+30  (now)  gave Hal access urn:uuid:(id 22), until 2036-01-01T00:00:00Z
+31  (now)  withdrew Hal's access urn:uuid:(id 22)
+32  (now)  REFUSED Ann: access-refused: this access shows nothing: it was withdrawn on (now) (the audit is over)
+33  (now)  dropped urn:uuid:grant: the year is over
+34  (now)  dropped urn:uuid:everyone
+34 entries of Acme, each following the one before; the last is sha256:(digest 1)
+(on standard error)
+THE LOG DOES NOT HOLD THIS VIEW: entry 16 is not the one the view was made with
+(it ends with 1)
+
+### log: where there is none
+$ cbooks log --holder ~/nowhere
+(on standard error)
+NOT DONE: ~/nowhere is not a holder's folder: it has no log.jsonl
+(it ends with 1)
+
+### no command
+$ cbooks 
+(on standard error)
+cbooks adapters | read | check | watch | follow | request | invoices | books | hold | give | access | view | withdraw | drop | log | verify | statement | conform  (see the top of core/cbooks.ts)
+(it ends with 1)
+
+### no time to answer in
+$ cbooks read --grant ~/grant.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=good --adapters (core)/test/ --month 2026-11 --out ~/no --timeout 0
+(on standard error)
+--timeout is a number of minutes, not 0
+(it ends with 1)
+
+### read: a beginning that is no time
+$ cbooks read --grant ~/grant.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=good --adapters (core)/test/ --from soon --out x
+(on standard error)
+not a time: soon
+(it ends with 1)
+
+### read: a grant that is a folder
+$ cbooks read --grant ~ --endpoint http://127.0.0.1:1 --out x
+(on standard error)
+NOT DONE: ~ is a folder, and not a file
+(it ends with 1)
+
+### read: a grant that is no JSON
+$ cbooks read --grant ~/garbage.json --endpoint http://127.0.0.1:1 --out x
+(on standard error)
+~/garbage.json: Expected property name or '}' in JSON at position 1 (line 1 column 2)
+(it ends with 1)
+
+### read: a grant that is not there
+$ cbooks read --grant ~/nowhere.json --endpoint http://127.0.0.1:1 --out x
+(on standard error)
+NOT DONE: ~/nowhere.json is not there
+(it ends with 1)
+
+### read: a month
+$ cbooks read --grant ~/grant.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=ledger --adapters (core)/test/ --month 2026-11 --out ~/november
+2 movements read by fake, covered 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z; books in ~/november
+note: read eip155:31337:0x00000000000000000000000000000000000000a1 in eip155:31337/erc7984:0x00000000000000000000000000000000000000c1
+(it ends with 0)
+(~/november/balances.json)
+[
+  {
+    "account": "eip155:31337:0x00000000000000000000000000000000000000a1",
+    "asset": "eip155:31337/erc7984:0x00000000000000000000000000000000000000c1",
+    "opening": "0",
+    "closing": "70.000000"
+  }
+]
+(~/november/ledger.csv)
+rail,token,account,time_utc,block,transaction,movement,visibility,party,amount,balance_after,matched,checks,network,family,asset,account_id,grant,reads,reference
+fake,0x00000000000000000000000000000000000000c1,0x00000000000000000000000000000000000000a1,2026-11-02T00:00:00Z,1,0x01,received,private,Bob,100.000000,-,-,two reads agree,eip155:31337,decrypt,eip155:31337/erc7984:0x00000000000000000000000000000000000000c1,eip155:31337:0x00000000000000000000000000000000000000a1,urn:uuid:grant,"transfer: 100.000000 (made up for the test, a) | balance step: 100.000000 (made up for the test, b)",
+fake,0x00000000000000000000000000000000000000c1,0x00000000000000000000000000000000000000a1,2026-11-03T00:00:00Z,1,0x01,paid,private,Bob,-30.000000,-,-,two reads agree,eip155:31337,decrypt,eip155:31337/erc7984:0x00000000000000000000000000000000000000c1,eip155:31337:0x00000000000000000000000000000000000000a1,urn:uuid:grant,"transfer: -30.000000 (made up for the test, a) | balance step: -30.000000 (made up for the test, b)",
+(~/november/movements.json)
+[
+  {
+    "version": "movement/2",
+    "network": "eip155:31337",
+    "rail": "fake",
+    "family": "decrypt",
+    "account": "eip155:31337:0x00000000000000000000000000000000000000a1",
+    "asset": "eip155:31337/erc7984:0x00000000000000000000000000000000000000c1",
+    "time_utc": "2026-11-02T00:00:00Z",
+    "block": "1",
+    "transaction": "0x01",
+    "movement": "received",
+    "visibility": "private",
+    "party": "Bob",
+    "amount": "100.000000",
+    "balance_after": "-",
+    "matched": "-",
+    "grant": "urn:uuid:grant",
+    "reads": [
+      {
+        "what": "transfer",
+        "how": "made up for the test",
+        "amount": "100.000000",
+        "source": "a"
+      },
+      {
+        "what": "balance step",
+        "how": "made up for the test",
+        "amount": "100.000000",
+        "source": "b"
+      }
+    ],
+    "checks": "two reads agree"
+  },
+  {
+    "version": "movement/2",
+    "network": "eip155:31337",
+    "rail": "fake",
+    "family": "decrypt",
+    "account": "eip155:31337:0x00000000000000000000000000000000000000a1",
+    "asset": "eip155:31337/erc7984:0x00000000000000000000000000000000000000c1",
+    "time_utc": "2026-11-03T00:00:00Z",
+    "block": "1",
+    "transaction": "0x01",
+    "movement": "paid",
+    "visibility": "private",
+    "party": "Bob",
+    "amount": "-30.000000",
+    "balance_after": "-",
+    "matched": "-",
+    "grant": "urn:uuid:grant",
+    "reads": [
+      {
+        "what": "transfer",
+        "how": "made up for the test",
+        "amount": "-30.000000",
+        "source": "a"
+      },
+      {
+        "what": "balance step",
+        "how": "made up for the test",
+        "amount": "-30.000000",
+        "source": "b"
+      }
+    ],
+    "checks": "two reads agree"
+  }
+]
+(~/november/read.json)
+{
+  "version": "read-receipt/0",
+  "grant": "urn:uuid:grant",
+  "adapter": {
+    "name": "fake",
+    "release": "0.0.1"
+  },
+  "period": {
+    "from": "2026-11-01T00:00:00Z",
+    "until": "2026-12-01T00:00:00Z"
+  },
+  "covered": {
+    "from": "2026-11-01T00:00:00Z",
+    "until": "2026-12-01T00:00:00Z"
+  },
+  "endpoints": [
+    "127.0.0.1:1"
+  ],
+  "read_at": "(now)",
+  "movements": 2,
+  "problems": [],
+  "notes": [
+    "read eip155:31337:0x00000000000000000000000000000000000000a1 in eip155:31337/erc7984:0x00000000000000000000000000000000000000c1"
+  ],
+  "files": {
+    "ledger.csv": "sha256:(digest 1)",
+    "movements.json": "sha256:(digest 2)",
+    "balances.json": "sha256:(digest 3)"
+  }
+}
+
+### read: a month and a beginning
+$ cbooks read --grant ~/grant.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=good --adapters (core)/test/ --month 2026-11 --from 2026-11-01 --out x
+(on standard error)
+give --month, or --from and --until, not both
+(it ends with 1)
+
+### read: a month that is none
+$ cbooks read --grant ~/grant.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=good --adapters (core)/test/ --month 2026-13 --out x
+(on standard error)
+--month is YYYY-MM, not 2026-13
+(it ends with 1)
+
+### read: a setting in JSON
+$ cbooks read --grant ~/grant.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set "mode=\"good\"" --adapters (core)/test/ --month 2026-11 --out ~/json
+2 movements read by fake, covered 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z; books in ~/json
+(it ends with 0)
+
+### read: a setting of one letter
+$ cbooks read --grant ~/grant.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=good --adapters (core)/test/ --set x=1 --out x
+(on standard error)
+NOT READ (request-invalid): the fake adapter has no setting "x"
+(it ends with 1)
+
+### read: a setting with no name
+$ cbooks read --grant ~/grant.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=good --adapters (core)/test/ --set =x --out x
+(on standard error)
+--set takes name=value, not =x
+(it ends with 1)
+
+### read: a setting with no value
+$ cbooks read --grant ~/grant.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=good --adapters (core)/test/ --set mode --out x
+(on standard error)
+--set takes name=value, not mode
+(it ends with 1)
+
+### read: an end that is no time
+$ cbooks read --grant ~/grant.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=good --adapters (core)/test/ --until later --out x
+(on standard error)
+not a time: later
+(it ends with 1)
+
+### read: below a file
+$ cbooks read --grant ~/grant.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=good --adapters (core)/test/ --month 2026-11 --out ~/word/in
+(on standard error)
+NOT DONE: ~/word/in is a file, or inside one, and not a folder
+(it ends with 1)
+
+### read: everyone's
+$ cbooks read --grant ~/everyone.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=ledger --adapters (core)/test/ --month 2026-11 --out ~/everyone
+4 movements read by fake, covered 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z; books in ~/everyone
+note: read eip155:31337:0x00000000000000000000000000000000000000a1 in eip155:31337/erc7984:0x00000000000000000000000000000000000000c1
+note: read eip155:31337:0x00000000000000000000000000000000000000b2 in eip155:31337/erc7984:0x00000000000000000000000000000000000000c1
+(it ends with 0)
+
+### read: from a place on
+$ cbooks read --grant ~/grant.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=good --adapters (core)/test/ --month 2026-11 --first 2 --out ~/place
+2 movements read by fake, covered 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z; books in ~/place
+(it ends with 0)
+
+### read: from before the grant
+$ cbooks read --grant ~/grant.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=good --adapters (core)/test/ --from 2025-12-01 --until 2026-02-01 --out ~/before
+2 movements read by fake, covered 2026-01-01T00:00:00Z to 2026-02-01T00:00:00Z; books in ~/before
+PROBLEM: the grant begins at 2026-01-01T00:00:00Z: nothing from before it was read, though 2025-12-01T00:00:00Z was asked
+(it ends with 2)
+
+### read: from one place to another
+$ cbooks read --grant ~/grant.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=good --adapters (core)/test/ --from 2026-11-01 --until 2026-12-01T00:00:00+00:00 --first 1 --last 9 --out ~/places
+2 movements read by fake, covered 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z; books in ~/places
+(it ends with 0)
+
+### read: no endpoint
+$ cbooks read --grant ~/grant.json --out x
+(on standard error)
+give at least one --endpoint (a second is the independent second source)
+(it ends with 1)
+
+### read: no grant
+$ cbooks read --endpoint http://127.0.0.1:1 --out x
+(on standard error)
+missing --grant
+(it ends with 1)
+
+### read: no setting at all
+$ cbooks read --grant ~/grant.json --material ~/reader.key --endpoint http://127.0.0.1:1 --adapters (core)/test/ --month 2026-11 --out x
+(on standard error)
+NOT READ (request-invalid): the fake adapter needs the setting "mode": how the fake adapter answers: the case under test
+(it ends with 1)
+
+### read: none of it final
+$ cbooks read --grant ~/grant.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=none-final --adapters (core)/test/ --month 2026-11 --out ~/none-final
+2 movements read by fake, covered 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z; books in ~/none-final
+note: 2 of the movements are from after 2026-11-01T00:00:00Z, in blocks the network can still undo: read again before anything rests on them
+(it ends with 0)
+
+### read: nowhere to write
+$ cbooks read --grant ~/grant.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=good --adapters (core)/test/ --month 2026-11
+(on standard error)
+missing --out
+(it ends with 1)
+
+### read: one that does not open
+$ cbooks read --grant ~/grant.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=unread-between --adapters (core)/test/ --month 2026-11 --out ~/unread
+3 movements read by fake, covered 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z; books in ~/unread
+PROBLEM: 2026-11-03T00:00:00Z paid 0.000000: COULD NOT READ: it does not open
+(it ends with 2)
+
+### read: one that does not open, to no one named
+$ cbooks read --grant ~/grant.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=unread-unnamed --adapters (core)/test/ --month 2026-11 --out ~/unnamed-unread
+2 movements read by fake, covered 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z; books in ~/unnamed-unread
+PROBLEM: 2026-11-03T00:00:00Z paid 0.000000: COULD NOT READ: it does not open
+(it ends with 2)
+
+### read: onto a file
+$ cbooks read --grant ~/grant.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=good --adapters (core)/test/ --month 2026-11 --out ~/word
+(on standard error)
+NOT DONE: ~/word is there already, and is not a folder
+(it ends with 1)
+
+### read: part of it not final
+$ cbooks read --grant ~/grant.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=not-final --adapters (core)/test/ --month 2026-11 --out ~/undoable
+2 movements read by fake, covered 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z; books in ~/undoable
+note: 1 of the movements is from after 2026-11-02T00:00:00Z, in blocks the network can still undo: read again before anything rests on it
+(it ends with 0)
+
+### read: payments with no transaction
+$ cbooks read --grant ~/grant.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=unnamed --adapters (core)/test/ --month 2026-11 --out ~/unnamed
+1 movement read by fake, covered 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z; books in ~/unnamed
+(it ends with 0)
+
+### read: refused by the reader
+$ cbooks read --grant ~/grant.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=revoked-read --adapters (core)/test/ --month 2026-11 --out ~/no
+(on standard error)
+the ledger no longer names this reader
+NOT READ (access-refused): the ledger no longer names this reader
+(it ends with 1)
+
+### read: the month before
+$ cbooks read --grant ~/grant.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=unnamed --adapters (core)/test/ --month 2026-10 --out ~/october
+1 movement read by fake, covered 2026-10-01T00:00:00Z to 2026-11-01T00:00:00Z; books in ~/october
+(it ends with 0)
+
+### read: three endpoints
+$ cbooks read --grant ~/grant.json --endpoint http://127.0.0.1:1 --endpoint http://127.0.0.1:1 --endpoint http://127.0.0.1:1 --out x
+(on standard error)
+give at most two --endpoint: the one read from, and the second source
+(it ends with 1)
+
+### read: two alike in one transaction
+$ cbooks read --grant ~/grant.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=twins --adapters (core)/test/ --month 2026-11 --out ~/twins
+2 movements read by fake, covered 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z; books in ~/twins
+(it ends with 0)
+
+### read: up to a place
+$ cbooks read --grant ~/grant.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=good --adapters (core)/test/ --month 2026-11 --last 3 --out ~/upto
+2 movements read by fake, covered 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z; books in ~/upto
+(it ends with 0)
+
+### read: what paid the invoices
+$ cbooks read --grant ~/grant.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=invoices --adapters (core)/test/ --month 2026-11 --requests ~/asked --out ~/paid
+3 movements read by fake, covered 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z; books in ~/paid
+(it ends with 0)
+
+### read: what was asked
+$ cbooks read --grant ~/grant.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=asked --adapters (core)/test/ --month 2026-11 --out ~/asked-1
+2 movements read by fake, covered 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z; books in ~/asked-1
+note: positions "none", invoices "none", a key, 1 to ask, no folder
+(it ends with 0)
+
+### read: with a problem
+$ cbooks read --grant ~/grant.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=its-problem --adapters (core)/test/ --month 2026-11 --out ~/problem
+2 movements read by fake, covered 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z; books in ~/problem
+PROBLEM: one account could not be read
+(it ends with 2)
+
+### read: with the fees
+$ cbooks read --grant ~/grant.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=fees --adapters (core)/test/ --month 2026-11 --out ~/fees --fees
+2 movements read by fake, covered 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z; books in ~/fees
+1 network fee: listed in fees.csv, and in no books, which would need a price
+(it ends with 0)
+(~/fees/fees.csv)
+time_utc,transaction,asset,amount
+2026-11-02T00:00:00Z,0x01,eip155:31337/slip44:60,0.000021
+
+### read: with what was held before
+$ cbooks read --grant ~/grant.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=opening --adapters (core)/test/ --month 2026-11 --out ~/opening
+2 movements read by fake, covered 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z; books in ~/opening
+(it ends with 0)
+
+### request: a number that is used
+$ cbooks request --grant ~/grant.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=invoices --adapters (core)/test/ --invoice INV-1 --amount 40 --out ~/asked
+(on standard error)
+there is a request INV-1 already: ~/asked/INV-1.json. A number is used once, as two payments of one could not be told apart
+(it ends with 1)
+
+### request: another
+$ cbooks request --grant ~/grant.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=invoices --adapters (core)/test/ --invoice INV-2 --amount 40 --out ~/asked
+Invoice INV-2
+
+Please pay exactly 40.
+
+Network:  eip155:31337
+Currency: the token 0x00000000000000000000000000000000000000c1
+Pay to:   0x55db4c920deaccbe9c752075df9e046e4a9db874
+
+This address is for this invoice alone. Any wallet on this network can pay it.
+made up for the test
+
+kept in ~/asked/INV-2.json; for the payer: ~/asked/INV-2.txt
+(it ends with 0)
+
+### request: due some day
+$ cbooks request --grant ~/grant.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=invoices --adapters (core)/test/ --invoice I --amount 40 --due 31-12-2026 --out ~/no
+(on standard error)
+--due is YYYY-MM-DD, not 31-12-2026
+(it ends with 1)
+
+### request: for whoever pays
+$ cbooks request --grant ~/grant.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=invoices --adapters (core)/test/ --invoice INV-1 --amount 40 --unit USDC --to Bob --due 2026-11-20 --name Acme --out ~/asked
+Invoice INV-1 from Acme, to Bob
+
+Please pay exactly 40 USDC by 2026-11-20.
+
+Network:  eip155:31337
+Currency: USDC, the token 0x00000000000000000000000000000000000000c1
+Pay to:   0x2a4d58777251b8ae76402789e6c0690223beae05
+
+This address is for this invoice alone. Any wallet on this network can pay it.
+made up for the test
+
+kept in ~/asked/INV-1.json; for the payer: ~/asked/INV-1.txt
+(it ends with 0)
+(~/asked/INV-1.json)
+{
+  "version": "payment-request/0",
+  "id": "INV-1",
+  "grant": "urn:uuid:grant",
+  "account": "eip155:31337:0x00000000000000000000000000000000000000a1",
+  "asset": "eip155:31337/erc7984:0x00000000000000000000000000000000000000c1",
+  "amount": "40",
+  "unit": "USDC",
+  "payer": "Bob",
+  "payee": "Acme",
+  "due": "2026-11-20",
+  "issued_at": "(now)",
+  "to": "0x2a4d58777251b8ae76402789e6c0690223beae05",
+  "carry": {
+    "in": "address",
+    "how": "made up for the test"
+  }
+}
+(~/asked/INV-1.txt)
+Invoice INV-1 from Acme, to Bob
+
+Please pay exactly 40 USDC by 2026-11-20.
+
+Network:  eip155:31337
+Currency: USDC, the token 0x00000000000000000000000000000000000000c1
+Pay to:   0x2a4d58777251b8ae76402789e6c0690223beae05
+
+This address is for this invoice alone. Any wallet on this network can pay it.
+made up for the test
+
+### request: in one of two
+$ cbooks request --grant ~/both.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=invoices --adapters (core)/test/ --invoice ONE-OF-2 --amount 0.75 --asset eip155:31337/erc7984:0x00000000000000000000000000000000000000c2 --out ~/one
+Invoice ONE-OF-2
+
+Please pay exactly 0.75.
+
+Network:  eip155:31337
+Currency: the token 0x00000000000000000000000000000000000000c2
+Pay to:   0x2d69a94ef560af6683c37a87929ef9af32067a1a
+
+This address is for this invoice alone. Any wallet on this network can pay it.
+made up for the test
+
+kept in ~/one/ONE-OF-2.json; for the payer: ~/one/ONE-OF-2.txt
+(it ends with 0)
+(~/one/ONE-OF-2.json)
+{
+  "version": "payment-request/0",
+  "id": "ONE-OF-2",
+  "grant": "urn:uuid:both",
+  "account": "eip155:31337:0x00000000000000000000000000000000000000a1",
+  "asset": "eip155:31337/erc7984:0x00000000000000000000000000000000000000c2",
+  "amount": "0.75",
+  "issued_at": "(now)",
+  "to": "0x2d69a94ef560af6683c37a87929ef9af32067a1a",
+  "carry": {
+    "in": "address",
+    "how": "made up for the test"
+  }
+}
+(~/one/ONE-OF-2.txt)
+Invoice ONE-OF-2
+
+Please pay exactly 0.75.
+
+Network:  eip155:31337
+Currency: the token 0x00000000000000000000000000000000000000c2
+Pay to:   0x2d69a94ef560af6683c37a87929ef9af32067a1a
+
+This address is for this invoice alone. Any wallet on this network can pay it.
+made up for the test
+
+### request: in two
+$ cbooks request --grant ~/grant.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=invoices --adapters (core)/test/ --invoice I --amount 40 --asset eip155:31337/erc7984:0x00000000000000000000000000000000000000c1 --asset eip155:31337/erc7984:0x00000000000000000000000000000000000000c2 --out ~/no
+(on standard error)
+an invoice is paid in one asset: give one --asset
+(it ends with 1)
+
+### request: in which of two
+$ cbooks request --grant ~/both.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=invoices --adapters (core)/test/ --invoice I --amount 40 --out ~/no
+(on standard error)
+name the asset to be paid in with --asset: the grant names several, or none
+(it ends with 1)
+
+### request: less than nothing
+$ cbooks request --grant ~/grant.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=invoices --adapters (core)/test/ --invoice I --amount=-1 --out ~/no
+(on standard error)
+--amount is a number above zero, not -1
+(it ends with 1)
+
+### request: no amount
+$ cbooks request --grant ~/grant.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=invoices --adapters (core)/test/ --invoice I --out ~/no
+(on standard error)
+missing --amount
+(it ends with 1)
+
+### request: no amount but a word
+$ cbooks request --grant ~/grant.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=invoices --adapters (core)/test/ --invoice I --amount much --out ~/no
+(on standard error)
+--amount is a number above zero, not much
+(it ends with 1)
+
+### request: no endpoint
+$ cbooks request --grant ~/grant.json --invoice I --amount 40 --out ~/no
+(on standard error)
+give an --endpoint
+(it ends with 1)
+
+### request: no number
+$ cbooks request --grant ~/grant.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=invoices --adapters (core)/test/ --amount 40 --out ~/no
+(on standard error)
+missing --invoice
+(it ends with 1)
+
+### request: nothing
+$ cbooks request --grant ~/grant.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=invoices --adapters (core)/test/ --invoice I --amount 0 --out ~/no
+(on standard error)
+--amount is a number above zero, not 0
+(it ends with 1)
+
+### request: signed
+$ cbooks request --grant ~/grant.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=invoices --adapters (core)/test/ --invoice SIGNED-1 --amount 40 --unit USDC --keys ~/keys-asked --out ~/signed
+Invoice SIGNED-1
+
+Please pay exactly 40 USDC.
+
+Network:  eip155:31337
+Currency: USDC, the token 0x00000000000000000000000000000000000000c1
+Pay to:   0x5fa742a5398950847106dcb4e3287944f4b9fc59
+
+This address is for this invoice alone. Any wallet on this network can pay it.
+made up for the test
+
+This invoice is signed. Before you pay, check the file that came with this text, with the key we gave you:
+cbooks verify --request SIGNED-1.json --signer (our key)
+
+kept in ~/signed/SIGNED-1.json; for the payer: that file, and ~/signed/SIGNED-1.txt
+signed with the key sha256:(digest 1): tell whoever pays you, once, and never beside an invoice
+(it ends with 0)
+(~/signed/SIGNED-1.txt)
+Invoice SIGNED-1
+
+Please pay exactly 40 USDC.
+
+Network:  eip155:31337
+Currency: USDC, the token 0x00000000000000000000000000000000000000c1
+Pay to:   0x5fa742a5398950847106dcb4e3287944f4b9fc59
+
+This address is for this invoice alone. Any wallet on this network can pay it.
+made up for the test
+
+This invoice is signed. Before you pay, check the file that came with this text, with the key we gave you:
+cbooks verify --request SIGNED-1.json --signer (our key)
+
+### request: the keys in what is sent
+$ cbooks request --grant ~/grant.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=invoices --adapters (core)/test/ --invoice I --amount 40 --keys ~/no/keys --out ~/no
+(on standard error)
+keep the keys outside the folder of requests: it is a folder to send from
+(it ends with 1)
+
+### request: with a history it would not keep
+$ cbooks request --grant ~/grant.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=invoices --adapters (core)/test/ --invoice I --amount 40 --state ~/kept --out ~/no
+(on standard error)
+request takes no --state
+(it ends with 1)
+
+### statement: of what
+$ cbooks statement
+(on standard error)
+missing --grant
+(it ends with 1)
+
+### statement: what is signed
+$ cbooks statement --grant ~/untied.json
+I allow my account to be read, as below. This signature moves nothing and cannot spend.
+
+Grant: urn:uuid:untied
+Account: eip155:31337:0x00000000000000000000000000000000000000a1
+Method: fake-untied-key
+Assets: eip155:31337/erc7984:0x00000000000000000000000000000000000000c1
+Key: sha256:(digest 1)
+From: 2026-01-01T00:00:00Z
+Until: no end
+(it ends with 0)
+
+### verify: a floor beside the network
+$ cbooks verify --view ~/views/below --signer sha256:(digest 1) --endpoint http://127.0.0.1:1 --set mode=good --adapters (core)/test/
+a view for Dan, by Acme: only that never less than 0 is held in eip155:31337:0x00000000000000000000000000000000000000a1, eip155:31337/erc7984:0x00000000000000000000000000000000000000c1, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z
+PASS  it says what it is, for whom and by whom
+PASS  the seal is sound: these are the files the holder made, unchanged
+PASS  nothing else is in the folder
+PASS  it was sealed by the holder named
+PASS  its proof is one, and of what the view shows
+PASS  the seal is this view's
+PASS  what it sums up is what the view says it shows, and adds up
+it says: never less than 0 of eip155:31337/erc7984:0x00000000000000000000000000000000000000c1 was held, at any moment from 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z
+read again by the proof it carries, of a read with fake-key
+PASS  the network's own balance was never below that
+note: read again from 127.0.0.1:1
+It is whole, and it is what the network says: read again here, without a key. Who owns the account, and what a payment was for, no network says.
+(it ends with 0)
+
+### verify: a request that is none
+$ cbooks verify --request ~/garbage.json
+(on standard error)
+~/garbage.json: Expected property name or '}' in JSON at position 1 (line 1 column 2)
+(it ends with 1)
+
+### verify: a request that was changed
+$ cbooks verify --request ~/changed.json --signer sha256:(digest 1)
+PASS  it says each thing once
+FAIL  it is signed, and nothing in it has changed since: the signature is not over what it says now
+PASS  it was signed by the one you name
+DO NOT PAY IT
+(it ends with 1)
+
+### verify: a request, another's
+$ cbooks verify --request ~/signed/SIGNED-1.json --signer sha256:(digest 1)
+PASS  it says each thing once
+PASS  it is signed, and nothing in it has changed since
+FAIL  it was signed by the one you name: it was signed with sha256:(digest 2), not sha256:(digest 1)
+DO NOT PAY IT
+(it ends with 1)
+
+### verify: a request, theirs
+$ cbooks verify --request ~/signed/SIGNED-1.json --signer sha256:(digest 1)
+PASS  it says each thing once
+PASS  it is signed, and nothing in it has changed since
+PASS  it was signed by the one you name
+
+Invoice SIGNED-1
+
+Please pay exactly 40 USDC.
+
+Network:  eip155:31337
+Currency: USDC, the token 0x00000000000000000000000000000000000000c1
+Pay to:   0x5fa742a5398950847106dcb4e3287944f4b9fc59
+
+This address is for this invoice alone. Any wallet on this network can pay it.
+made up for the test
+(it ends with 0)
+
+### verify: a request, whose
+$ cbooks verify --request ~/signed/SIGNED-1.json
+PASS  it says each thing once
+PASS  it is signed, and nothing in it has changed since
+It was signed with the key sha256:(digest 1). Anyone can sign with a key of their own: before you pay, ask whoever it is from, some other way than beside the invoice, whether that is theirs (--signer checks it, and shows where to pay).
+(it ends with 2)
+
+### verify: a view beside the network
+$ cbooks verify --view ~/views/month --signer sha256:(digest 1) --endpoint http://127.0.0.1:1 --set mode=good --adapters (core)/test/
+a view for Ann, by Acme: eip155:31337:0x00000000000000000000000000000000000000a1, eip155:31337/erc7984:0x00000000000000000000000000000000000000c1, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z
+PASS  it says what it is, for whom and by whom
+PASS  the seal is sound: these are the files the holder made, unchanged
+PASS  nothing else is in the folder
+PASS  it was sealed by the holder named
+PASS  its proof is one, and of what the view shows
+PASS  the seal is this view's
+PASS  every movement and balance is within what the view says it shows, in order, and as its reads say
+read again by the proof it carries, of a read with fake-key
+PASS  every movement shown is on the network as it is shown (it has 2)
+PASS  no movement on the network is missing from the view
+PASS  the balances are the network's
+note: read again from 127.0.0.1:1
+It is whole, and it is what the network says: read again here, without a key. Who owns the account, and what a payment was for, no network says.
+(it ends with 0)
+
+### verify: a view that was changed
+$ cbooks verify --view ~/views/changed --signer sha256:(digest 1) --endpoint http://127.0.0.1:1 --set mode=good --adapters (core)/test/
+a view for Ann, by Acme: eip155:31337:0x00000000000000000000000000000000000000a1, eip155:31337/erc7984:0x00000000000000000000000000000000000000c1, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z
+PASS  it says what it is, for whom and by whom
+FAIL  the seal is sound: these are the files the holder made, unchanged: the seal: file ledger.csv  (CHANGED since sealing); fingerprint of the 6 files on disk  ((digest)…); signed statement rebuilt from the files; SLH-DSA-SHA2-128s signature, noble (JS); SLH-DSA-SHA2-128s signature, OpenSSL (C); Ed25519 signature
+PASS  nothing else is in the folder
+PASS  it was sealed by the holder named
+PASS  its proof is one, and of what the view shows
+PASS  the seal is this view's
+FAIL  every movement and balance is within what the view says it shows, in order, and as its reads say: ledger.csv is not the movements in movements.json
+DO NOT RELY ON IT
+(it ends with 1)
+
+### verify: a view with no proof
+$ cbooks verify --view ~/views/bare --signer sha256:(digest 1)
+a view for Ann, by Acme: eip155:31337:0x00000000000000000000000000000000000000a1, eip155:31337/erc7984:0x00000000000000000000000000000000000000c1, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z
+PASS  it says what it is, for whom and by whom
+PASS  the seal is sound: these are the files the holder made, unchanged
+PASS  nothing else is in the folder
+PASS  it was sealed by the holder named
+PASS  the seal is this view's
+PASS  every movement and balance is within what the view says it shows, in order, and as its reads say
+It is whole, and what it says it is. Whether its holder read the network truly is checked by reading it again, or by another holder's view.
+(it ends with 0)
+
+### verify: a view, another's
+$ cbooks verify --view ~/views/month --signer sha256:(digest 1)
+a view for Ann, by Acme: eip155:31337:0x00000000000000000000000000000000000000a1, eip155:31337/erc7984:0x00000000000000000000000000000000000000c1, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z
+PASS  it says what it is, for whom and by whom
+PASS  the seal is sound: these are the files the holder made, unchanged
+PASS  nothing else is in the folder
+FAIL  it was sealed by the holder named: it was sealed with sha256:(digest 2)
+PASS  its proof is one, and of what the view shows
+PASS  the seal is this view's
+PASS  every movement and balance is within what the view says it shows, in order, and as its reads say
+DO NOT RELY ON IT
+(it ends with 1)
+
+### verify: a view, theirs
+$ cbooks verify --view ~/views/month --signer sha256:(digest 1)
+a view for Ann, by Acme: eip155:31337:0x00000000000000000000000000000000000000a1, eip155:31337/erc7984:0x00000000000000000000000000000000000000c1, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z
+PASS  it says what it is, for whom and by whom
+PASS  the seal is sound: these are the files the holder made, unchanged
+PASS  nothing else is in the folder
+PASS  it was sealed by the holder named
+PASS  its proof is one, and of what the view shows
+PASS  the seal is this view's
+PASS  every movement and balance is within what the view says it shows, in order, and as its reads say
+It is whole, and what it says it is. Whether its holder read the network truly can be checked here too: it carries a proof, and takes an --endpoint of your own.
+(it ends with 0)
+
+### verify: a view, whose
+$ cbooks verify --view ~/views/month
+a view for Ann, by Acme: eip155:31337:0x00000000000000000000000000000000000000a1, eip155:31337/erc7984:0x00000000000000000000000000000000000000c1, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z
+PASS  it says what it is, for whom and by whom
+PASS  the seal is sound: these are the files the holder made, unchanged
+PASS  nothing else is in the folder
+PASS  its seal says which key made it
+PASS  its proof is one, and of what the view shows
+PASS  the seal is this view's
+PASS  every movement and balance is within what the view says it shows, in order, and as its reads say
+NOT YET CHECKED: whose seal this is. Anyone can seal a folder with a key of their own. It was sealed with the key sha256:(digest 1): ask its holder, some other way than beside the view, whether that is theirs (--signer checks it).
+It is whole. Whether its holder read the network truly can be checked here too: it carries a proof, and takes an --endpoint of your own.
+(it ends with 2)
+
+### verify: every account
+$ cbooks verify --view ~/views/everyone --signer sha256:(digest 1)
+a view for Ida, by Acme: every account, eip155:31337/erc7984:0x00000000000000000000000000000000000000c1, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z
+PASS  it says what it is, for whom and by whom
+PASS  the seal is sound: these are the files the holder made, unchanged
+PASS  nothing else is in the folder
+PASS  it was sealed by the holder named
+PASS  the seal is this view's
+PASS  every movement and balance is within what the view says it shows, in order, and as its reads say
+It is whole, and what it says it is. Whether its holder read the network truly is checked by reading it again, or by another holder's view.
+(it ends with 0)
+
+### verify: every asset
+$ cbooks verify --view ~/views/wide --signer sha256:(digest 1)
+a view for Jon, by Acme: eip155:31337:0x00000000000000000000000000000000000000a1, every asset, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z
+PASS  it says what it is, for whom and by whom
+PASS  the seal is sound: these are the files the holder made, unchanged
+PASS  nothing else is in the folder
+PASS  it was sealed by the holder named
+PASS  its proof is one, and of what the view shows
+PASS  the seal is this view's
+PASS  every movement and balance is within what the view says it shows, in order, and as its reads say
+It is whole, and what it says it is. Whether its holder read the network truly can be checked here too: it carries a proof, and takes an --endpoint of your own.
+(it ends with 0)
+
+### verify: no view
+$ cbooks verify --view ~/views/nowhere
+FAIL  it says what it is, for whom and by whom: ~/views/nowhere/view.json is not there
+DO NOT RELY ON IT
+(it ends with 1)
+
+### verify: one with no proof beside the network
+$ cbooks verify --view ~/views/bare --signer sha256:(digest 1) --endpoint http://127.0.0.1:1 --set mode=good --adapters (core)/test/
+a view for Ann, by Acme: eip155:31337:0x00000000000000000000000000000000000000a1, eip155:31337/erc7984:0x00000000000000000000000000000000000000c1, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z
+PASS  it says what it is, for whom and by whom
+PASS  the seal is sound: these are the files the holder made, unchanged
+PASS  nothing else is in the folder
+PASS  it was sealed by the holder named
+PASS  the seal is this view's
+PASS  every movement and balance is within what the view says it shows, in order, and as its reads say
+(on standard error)
+NOT READ (request-invalid): this view carries no proof, so only someone with read access can set it beside the network
+(it ends with 1)
+
+### verify: that so much is held
+$ cbooks verify --view ~/views/least --signer sha256:(digest 1)
+a view for Cat, by Acme: only that at least 50 is held in eip155:31337:0x00000000000000000000000000000000000000a1, eip155:31337/erc7984:0x00000000000000000000000000000000000000c1, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z
+PASS  it says what it is, for whom and by whom
+PASS  the seal is sound: these are the files the holder made, unchanged
+PASS  nothing else is in the folder
+PASS  it was sealed by the holder named
+PASS  its proof is one, and of what the view shows
+PASS  the seal is this view's
+PASS  what it sums up is what the view says it shows, and adds up
+it says: at least 50 of eip155:31337/erc7984:0x00000000000000000000000000000000000000c1 was held at 2026-12-01T00:00:00Z: at that moment, and nothing is said of any other
+It is whole, and what it says it is. Whether its holder read the network truly can be checked here too: it carries a proof, and takes an --endpoint of your own.
+(it ends with 0)
+
+### verify: the totals
+$ cbooks verify --view ~/views/totals --signer sha256:(digest 1)
+a view for Ben, by Acme: only the totals of eip155:31337:0x00000000000000000000000000000000000000a1, eip155:31337/erc7984:0x00000000000000000000000000000000000000c1, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z
+PASS  it says what it is, for whom and by whom
+PASS  the seal is sound: these are the files the holder made, unchanged
+PASS  nothing else is in the folder
+PASS  it was sealed by the holder named
+PASS  its proof is one, and of what the view shows
+PASS  the seal is this view's
+PASS  what it sums up is what the view says it shows, and adds up
+it says: 0 of eip155:31337/erc7984:0x00000000000000000000000000000000000000c1 held at 2026-11-01T00:00:00Z
+it says: -30.000000 paid, in 1
+it says: 100.000000 received, in 1
+it says: 70.000000 held at 2026-12-01T00:00:00Z
+It is whole, and what it says it is. Whether its holder read the network truly can be checked here too: it carries a proof, and takes an --endpoint of your own.
+(it ends with 0)
+
+### verify: the totals beside the network
+$ cbooks verify --view ~/views/totals --signer sha256:(digest 1) --endpoint http://127.0.0.1:1 --set mode=good --adapters (core)/test/
+a view for Ben, by Acme: only the totals of eip155:31337:0x00000000000000000000000000000000000000a1, eip155:31337/erc7984:0x00000000000000000000000000000000000000c1, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z
+PASS  it says what it is, for whom and by whom
+PASS  the seal is sound: these are the files the holder made, unchanged
+PASS  nothing else is in the folder
+PASS  it was sealed by the holder named
+PASS  its proof is one, and of what the view shows
+PASS  the seal is this view's
+PASS  what it sums up is what the view says it shows, and adds up
+it says: 0 of eip155:31337/erc7984:0x00000000000000000000000000000000000000c1 held at 2026-11-01T00:00:00Z
+it says: -30.000000 paid, in 1
+it says: 100.000000 received, in 1
+it says: 70.000000 held at 2026-12-01T00:00:00Z
+read again by the proof it carries, of a read with fake-key
+PASS  every total and balance is the network's
+note: read again from 127.0.0.1:1
+It is whole, and it is what the network says: read again here, without a key. Who owns the account, and what a payment was for, no network says.
+(it ends with 0)
+
+### verify: the totals of two assets
+$ cbooks verify --view ~/views/two-totals --signer sha256:(digest 1)
+a view for Kim, by Acme: only the totals of eip155:31337:0x00000000000000000000000000000000000000a1, eip155:31337/erc7984:0x00000000000000000000000000000000000000c1, eip155:31337/erc7984:0x00000000000000000000000000000000000000c2, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z
+PASS  it says what it is, for whom and by whom
+PASS  the seal is sound: these are the files the holder made, unchanged
+PASS  nothing else is in the folder
+PASS  it was sealed by the holder named
+PASS  its proof is one, and of what the view shows
+PASS  the seal is this view's
+PASS  what it sums up is what the view says it shows, and adds up
+it says: 0 of eip155:31337/erc7984:0x00000000000000000000000000000000000000c1 held at 2026-11-01T00:00:00Z
+it says: -30.000000 paid, in 1
+it says: 100.000000 received, in 1
+it says: 70.000000 held at 2026-12-01T00:00:00Z
+it says: 0 of eip155:31337/erc7984:0x00000000000000000000000000000000000000c2 held at 2026-11-01T00:00:00Z
+it says: -30.000000 paid, in 1
+it says: 100.000000 received, in 1
+it says: 70.000000 held at 2026-12-01T00:00:00Z
+It is whole, and what it says it is. Whether its holder read the network truly can be checked here too: it carries a proof, and takes an --endpoint of your own.
+(it ends with 0)
+
+### verify: what
+$ cbooks verify
+(on standard error)
+missing --view
+(it ends with 1)
+
+### verify: with a proof that opens nothing there
+$ cbooks verify --view ~/views/month --signer sha256:(digest 1) --endpoint http://127.0.0.1:1 --set mode=hides-one --adapters (core)/test/
+a view for Ann, by Acme: eip155:31337:0x00000000000000000000000000000000000000a1, eip155:31337/erc7984:0x00000000000000000000000000000000000000c1, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z
+PASS  it says what it is, for whom and by whom
+PASS  the seal is sound: these are the files the holder made, unchanged
+PASS  nothing else is in the folder
+PASS  it was sealed by the holder named
+PASS  its proof is one, and of what the view shows
+PASS  the seal is this view's
+PASS  every movement and balance is within what the view says it shows, in order, and as its reads say
+(on standard error)
+this proof opens nothing here
+NOT READ (material-refused): this proof opens nothing here
+(it ends with 1)
+
+### view: a month
+$ cbooks view --holder ~/holder --keys ~/keys --access (id 1) --out ~/views/month --adapters (core)/test/
+2 movements for Ann, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z; sealed in ~/views/month, entry 16 of the log
+it carries a proof: Ann can check it against the network, without a key (cbooks verify --view … --endpoint …)
+(it ends with 0)
+
+### view: after it was withdrawn
+$ cbooks view --holder ~/holder --keys ~/keys --access (id 1) --out ~/views/late --adapters (core)/test/
+(on standard error)
+NOT READ (access-refused): this access shows nothing: it was withdrawn on (now) (the audit is over)
+(it ends with 1)
+
+### view: beyond what was given
+$ cbooks view --holder ~/holder --keys ~/keys --access (id 1) --out ~/views/no --adapters (core)/test/ --month 2026-10
+(on standard error)
+NOT READ (access-refused): this access does not show that: it begins on 2026-11-01T00:00:00Z
+(it ends with 1)
+
+### view: every account
+$ cbooks view --holder ~/holder --keys ~/keys --access (id 1) --out ~/views/everyone --adapters (core)/test/ --month 2026-11
+4 movements for Ida, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z; sealed in ~/views/everyone, entry 23 of the log
+it carries no proof: Ida has your seal to go by
+note: read eip155:31337:0x00000000000000000000000000000000000000a1 in eip155:31337/erc7984:0x00000000000000000000000000000000000000c1
+note: read eip155:31337:0x00000000000000000000000000000000000000b2 in eip155:31337/erc7984:0x00000000000000000000000000000000000000c1
+(it ends with 0)
+
+### view: every asset
+$ cbooks view --holder ~/holder --keys ~/keys --access (id 1) --out ~/views/wide --adapters (core)/test/ --month 2026-11
+2 movements for Jon, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z; sealed in ~/views/wide, entry 22 of the log
+it carries a proof: Jon can check it against the network, without a key (cbooks verify --view … --endpoint …)
+(it ends with 0)
+
+### view: half of it
+$ cbooks view --holder ~/holder --keys ~/keys --access (id 1) --out ~/views/half --adapters (core)/test/ --from 2026-11-01 --until 2026-11-16T00:00:00Z --account eip155:31337:0x00000000000000000000000000000000000000a1 --asset eip155:31337/erc7984:0x00000000000000000000000000000000000000c1
+2 movements for Eve, 2026-11-01T00:00:00Z to 2026-11-16T00:00:00Z; sealed in ~/views/half, entry 27 of the log
+it carries a proof: Eve can check it against the network, without a key (cbooks verify --view … --endpoint …)
+(it ends with 0)
+
+### view: of everyone's
+$ cbooks view --holder ~/holder --keys ~/keys --access (id 1) --out ~/views/theirs --adapters (core)/test/
+2 movements for Fay, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z; sealed in ~/views/theirs, entry 21 of the log
+it carries no proof: Fay has your seal to go by
+note: read eip155:31337:0x00000000000000000000000000000000000000b2 in eip155:31337/erc7984:0x00000000000000000000000000000000000000c1
+(it ends with 0)
+
+### view: one of two assets
+$ cbooks view --holder ~/holder --keys ~/keys --access (id 1) --out ~/views/one-asset --adapters (core)/test/ --month 2026-11 --asset eip155:31337/erc7984:0x00000000000000000000000000000000000000c2
+2 movements for Gil, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z; sealed in ~/views/one-asset, entry 25 of the log
+it carries a proof: Gil can check it against the network, without a key (cbooks verify --view … --endpoint …)
+note: read eip155:31337:0x00000000000000000000000000000000000000a1 in eip155:31337/erc7984:0x00000000000000000000000000000000000000c2
+(it ends with 0)
+
+### view: that never less was
+$ cbooks view --holder ~/holder --keys ~/keys --access (id 1) --out ~/views/below --adapters (core)/test/
+Dan is shown only that never less than 0 is held in one account in one asset, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z; sealed in ~/views/below, entry 20 of the log
+    never less than 0 of eip155:31337/erc7984:0x00000000000000000000000000000000000000c1 was held, at any moment from 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z
+it carries a proof: Dan can check it against the network, without a key (cbooks verify --view … --endpoint …)
+(it ends with 0)
+
+### view: that so much is held
+$ cbooks view --holder ~/holder --keys ~/keys --access urn:uuid:(id 1) --out ~/views/least --adapters (core)/test/
+Cat is shown only that at least 50 is held in one account in one asset, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z; sealed in ~/views/least, entry 19 of the log
+    at least 50 of eip155:31337/erc7984:0x00000000000000000000000000000000000000c1 was held at 2026-12-01T00:00:00Z: at that moment, and nothing is said of any other
+it carries a proof: Cat can check it against the network, without a key (cbooks verify --view … --endpoint …)
+(it ends with 0)
+
+### view: the totals
+$ cbooks view --holder ~/holder --keys ~/keys --access (id 1) --out ~/views/totals --adapters (core)/test/
+Ben is shown only the totals of one account in one asset, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z; sealed in ~/views/totals, entry 18 of the log
+    0 of eip155:31337/erc7984:0x00000000000000000000000000000000000000c1 held at 2026-11-01T00:00:00Z
+    -30.000000 paid, in 1
+    100.000000 received, in 1
+    70.000000 held at 2026-12-01T00:00:00Z
+it carries a proof: Ben can check it against the network, without a key (cbooks verify --view … --endpoint …)
+(it ends with 0)
+
+### view: the totals of two assets
+$ cbooks view --holder ~/holder --keys ~/keys --access (id 1) --out ~/views/two-totals --adapters (core)/test/
+Kim is shown only the totals of 2 accounts and assets, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z; sealed in ~/views/two-totals, entry 24 of the log
+    0 of eip155:31337/erc7984:0x00000000000000000000000000000000000000c1 held at 2026-11-01T00:00:00Z
+    -30.000000 paid, in 1
+    100.000000 received, in 1
+    70.000000 held at 2026-12-01T00:00:00Z
+    0 of eip155:31337/erc7984:0x00000000000000000000000000000000000000c2 held at 2026-11-01T00:00:00Z
+    -30.000000 paid, in 1
+    100.000000 received, in 1
+    70.000000 held at 2026-12-01T00:00:00Z
+it carries a proof: Kim can check it against the network, without a key (cbooks verify --view … --endpoint …)
+note: read eip155:31337:0x00000000000000000000000000000000000000a1 in eip155:31337/erc7984:0x00000000000000000000000000000000000000c1
+note: read eip155:31337:0x00000000000000000000000000000000000000a1 in eip155:31337/erc7984:0x00000000000000000000000000000000000000c2
+(it ends with 0)
+
+### view: whose
+$ cbooks view --holder ~/holder --keys ~/keys --out x --adapters (core)/test/
+(on standard error)
+missing --access
+(it ends with 1)
+
+### view: with no proof
+$ cbooks view --holder ~/holder --keys ~/keys --access (its first six) --out ~/views/bare --adapters (core)/test/ --no-proof
+2 movements for Ann, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z; sealed in ~/views/bare, entry 17 of the log
+it carries no proof: Ann has your seal to go by
+(it ends with 0)
+
+### view: without the keys
+$ cbooks view --holder ~/holder --access (id 1) --out x --adapters (core)/test/
+(on standard error)
+missing --keys
+(it ends with 1)
+
+### watch: a reader that does not
+$ cbooks watch --grant ~/grant.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=good --adapters (core)/test/ --state ~/watched
+(on standard error)
+NOT READ (request-invalid): the fake adapter does not answer watch
+(it ends with 1)
+
+### watch: nowhere to keep it
+$ cbooks watch --grant ~/grant.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=good --adapters (core)/test/
+(on standard error)
+missing --state
+(it ends with 1)
+
+### watch: until it is stopped
+$ cbooks watch --grant ~/watched.json --material ~/reader.key --endpoint http://127.0.0.1:1 --adapters ~/readers --state ~/journals
+watch ended; journals in ~/journals
+(on standard error)
+watch until 9999-12-31T23:59:59Z
+stopping
+(it ends with 0)
+
+### what the reader of a view is asked: given
+$ cbooks give --holder ~/holder-asked --grant urn:uuid:grant --to Ann --expires 2036-01-01 --month 2026-11
+urn:uuid:(id 1)
+Ann may see eip155:31337:0x00000000000000000000000000000000000000a1, eip155:31337/erc7984:0x00000000000000000000000000000000000000c1, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z, until 2036-01-01T00:00:00Z
+(it ends with 0)
+
+### what the reader of a view is asked: held
+$ cbooks hold --holder ~/holder-asked --keys ~/keys-asked --name Acme --grant ~/grant.json --material ~/reader.key --endpoint http://127.0.0.1:1 --set mode=asked --adapters (core)/test/
+Acme holds urn:uuid:grant. Keep ~/keys-asked safe and apart: without it nothing held here opens.
+Its views are sealed with the key sha256:(digest 1): tell whoever receives them, once.
+(it ends with 0)
+
+### what the reader of a view is asked: looked at
+$ cbooks verify --view ~/seen-asked --signer sha256:(digest 1)
+a view for Ann, by Acme: eip155:31337:0x00000000000000000000000000000000000000a1, eip155:31337/erc7984:0x00000000000000000000000000000000000000c1, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z
+PASS  it says what it is, for whom and by whom
+PASS  the seal is sound: these are the files the holder made, unchanged
+PASS  nothing else is in the folder
+PASS  it was sealed by the holder named
+PASS  the seal is this view's
+PASS  every movement and balance is within what the view says it shows, in order, and as its reads say
+It is whole, and what it says it is. Whether its holder read the network truly is checked by reading it again, or by another holder's view.
+(it ends with 0)
+
+### what the reader of a view is asked: shown
+$ cbooks view --holder ~/holder-asked --keys ~/keys-asked --access (id 1) --out ~/seen-asked --adapters (core)/test/
+2 movements for Ann, 2026-11-01T00:00:00Z to 2026-12-01T00:00:00Z; sealed in ~/seen-asked, entry 3 of the log
+it carries no proof: Ann has your seal to go by
+note: positions "none", invoices "none", a key, 1 to ask, a folder
+(it ends with 0)
+
+### withdraw: after none
+$ cbooks withdraw --holder ~/holder --access (id 1)
+Hal sees nothing more.
+(it ends with 0)
+
+### withdraw: after one
+$ cbooks withdraw --holder ~/holder --access (id 1)
+Ben sees nothing more. 1 view already given cannot be taken back.
+(it ends with 0)
+
+### withdraw: after two views
+$ cbooks withdraw --holder ~/holder --access (id 1) --why "the audit is over"
+Ann sees nothing more. 2 views already given cannot be taken back.
+(it ends with 0)
+
+### withdraw: again
+$ cbooks withdraw --holder ~/holder --access (id 1)
+(on standard error)
+NOT DONE: the access urn:uuid:(id 1) is over already: it was withdrawn on (now) (the audit is over)
+(it ends with 1)
+
+### withdraw: whose
+$ cbooks withdraw --holder ~/holder
+(on standard error)
+missing --access
+(it ends with 1)

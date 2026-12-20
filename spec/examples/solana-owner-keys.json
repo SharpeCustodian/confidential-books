@@ -1,0 +1,16 @@
+{
+  "version": "read-grant/0",
+  "id": "urn:uuid:7d2a9e40-1c3b-4f5e-8a6d-2b9c0e1f3a24",
+  "family": "decrypt",
+  "method": "solana-ct-owner-keys",
+  "account": "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1:TokenAccount1111111111111111111111111111111",
+  "material": {
+    "kind": "ElGamal and AES decryption keys, derived from the owner's wallet; neither can sign",
+    "fingerprint": "sha256:0000000000000000000000000000000000000000000000000000000000000003",
+    "held_by": "the owner's chosen holder"
+  },
+  "from": "2026-12-01T00:00:00Z",
+  "revocable": "none",
+  "issued_by": "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1:OwnerWallet11111111111111111111111111111111",
+  "issued_at": "2026-12-03T09:20:00Z"
+}

@@ -1,0 +1,8 @@
+sdk-version: 3.7.7
+name: stranger
+version: 1.0.0
+source: daml
+dependencies: [daml-prim, daml-stdlib]
+data-dependencies:
+  - ${SPLICE_DARS}/splice-api-token-metadata-v1-1.0.0.dar
+  - ${SPLICE_DARS}/splice-api-token-holding-v1-1.0.0.dar

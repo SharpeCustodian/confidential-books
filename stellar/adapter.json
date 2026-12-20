@@ -1,0 +1,16 @@
+{
+  "version": "read-adapter/0",
+  "name": "stellar",
+  "release": "0.6.0",
+  "family": "decrypt",
+  "methods": {
+    "stellar-confidential-viewing-key": { "scope": "account", "revocable": "none", "material": true, "proves": ["movements", "balances"] },
+    "stellar-confidential-auditor-key": { "scope": "asset", "revocable": "forward", "material": true, "proves": ["movements"] }
+  },
+  "networks": ["stellar:testnet", "stellar:pubnet"],
+  "history": "retained",
+  "positions": "ledger",
+  "actions": ["read", "confirm"],
+  "requires": { "node": ">=20" },
+  "run": ["npx", "--no-install", "tsx", "src/adapter.ts"]
+}

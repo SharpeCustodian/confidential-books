@@ -1,0 +1,16 @@
+{
+  "version": "read-adapter/0",
+  "name": "coti",
+  "release": "0.4.0",
+  "family": "decrypt",
+  "methods": {
+    "coti-aes-key": { "scope": "account", "revocable": "none", "material": true },
+    "coti-encryption-address": { "scope": "account", "revocable": "forward", "material": true }
+  },
+  "networks": ["eip155:2632500", "eip155:7082400"],
+  "history": "full",
+  "positions": "block",
+  "actions": ["read"],
+  "requires": { "node": ">=20" },
+  "run": ["npx", "--no-install", "tsx", "src/adapter.ts"]
+}

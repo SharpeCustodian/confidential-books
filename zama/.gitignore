@@ -1,0 +1,11 @@
+node_modules/
+artifacts/
+cache/
+types/
+fhevmTemp/
+dist/
+coverage/
+out/
+*.mnemonic
+.env*
+sepolia-vault-state.json
