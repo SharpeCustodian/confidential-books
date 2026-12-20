@@ -98,9 +98,11 @@ async function read(req: ReadRequest) {
     const startAt = Math.max(from, ...watched.map(w => w.starts)), stopAt = Math.min(until, ...watched.map(w => w.stops));
     if (startAt >= stopAt) throw new AdapterError("period-unavailable", `the grant's tokens were not all watched at one time between ${req.period.from} and ${req.period.until}: read each with a grant of its own`);
     let stopped: string | undefined, first: number | undefined, last: number | undefined;
-    const ends = watched.find(w => w.stops === stopAt)!, tail = ends.stretch.at(-1)!;
-    if (stopAt < until && tail.ended) stopped = `the watch of ${ends.asset} ended at ${tail.ended.time} (${tail.ended.why})`;
-    else if (stopAt < until && Date.now() - stopAt > 60_000) stopped = `the watch of ${ends.asset} went quiet after ${tail.heartbeat} and did not say why`;
+    if (stopAt < until) {   // the watch ended first; where the period does, the watch may well go on
+        const ends = watched.find(w => w.stops === stopAt)!, tail = ends.stretch.at(-1)!;
+        if (tail.ended) stopped = `the watch of ${ends.asset} ended at ${tail.ended.time} (${tail.ended.why})`;
+        else if (Date.now() - stopAt > 60_000) stopped = `the watch of ${ends.asset} went quiet after ${tail.heartbeat} and did not say why`;
+    }
     for (const { mint, asset, stretch } of watched) {
         // the balance where the read begins, the steps inside it, and the balance where it ends
         const all = stretch.flatMap(j => j.steps);

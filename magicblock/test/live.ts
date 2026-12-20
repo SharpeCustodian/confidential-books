@@ -67,11 +67,16 @@ const journal = JSON.parse(readFileSync(join(state, readdirSync(state).filter(f 
 log(`journal: ${journal.steps.length} steps, ended ${journal.ended?.time} (${journal.ended?.why})`);
 const req = (grantObj: object, material: string, from: string, until: string) => ({ version: "read-request/0", action: "read", grant: grantObj, material,
     period: { from, until }, endpoints: [RPC], settings: {}, state });
-const closing = (BigInt(journal.steps.at(-1)?.after ?? journal.started.amount));
+const units = (n: bigint) => `${n / 1_000_000n}.${(n % 1_000_000n).toString().padStart(6, "0")}`;
+const closing = (BigInt(journal.steps.at(-1)?.after ?? journal.started.amount)), between = journal.steps[1].time;
 const cases = [
     { name: "the watched stretch: a payment out and one in, each read once (the network hides the other side)",
       request: req(grant(reader.publicKey, readerKey, "reader"), readerKey, journal.started.time, journal.ended.time),
-      expect: { movements: [["paid", "-2.000000"], ["received", "1.000000"]], closing: `${closing / 1_000_000n}.${(closing % 1_000_000n).toString().padStart(6, "0")}` } },
+      expect: { movements: [["paid", "-2.000000"], ["received", "1.000000"]], closing: units(closing) } },
+    { name: "a period that ends while the watch goes on: what came before its end", request: req(grant(reader.publicKey, readerKey, "reader"), readerKey, journal.started.time, between),
+      expect: { movements: [["paid", "-2.000000"]], closing: units(BigInt(journal.steps[0].after)) } },
+    { name: "the period after it, from what was held then", request: req(grant(reader.publicKey, readerKey, "reader"), readerKey, between, journal.ended.time),
+      expect: { movements: [["received", "1.000000"]], closing: units(closing) } },
     { name: "Bob's key, offered as the reader's", request: req(grant(reader.publicKey, bobKey, "bob-key"), bobKey, journal.started.time, journal.ended.time),
       expect: { error: "material-refused" } },
     { name: "a reader the account never named", request: req(grant(bob.publicKey, bobKey, "bob-reader"), bobKey, journal.started.time, journal.ended.time),

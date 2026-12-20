@@ -65,8 +65,9 @@ On Solana devnet and MagicBlock's devnet private network, with a test token (tes
     npx tsx test/books.ts [runs/<run>/watch.json]   # the books with no network: every pairing, and a saved run replayed
 
 `test/live.ts` names the reader (one Solana transaction), runs `cbooks watch` for 75 seconds while Alice pays Bob 2 and
-Bob pays her 1 inside the private network, and writes four cases from the journal: the watched stretch (both payments,
-each read once with the reason, the counterparty hidden, tied to the closing balance), Bob's key offered as the reader's
+Bob pays her 1 inside the private network, and writes six cases from the journal: the watched stretch (both payments,
+each read once with the reason, the counterparty hidden, tied to the closing balance), a period that ends while the watch
+goes on and the one after it, Bob's key offered as the reader's
 (`material-refused`), a reader the account never named (`access-refused`), and a period nobody watched
 (`period-unavailable`). A watch interrupted with Ctrl-C closes its journal (`stopped`)
 and exits.
