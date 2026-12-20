@@ -88,13 +88,13 @@ other key.
 
 | method | family | scope | revocable | past | the reader's material | network |
 |---|---|---|---|---|---|---|
-| `zama-acl-delegation` | decrypt | account | network | yes | the reader address's key, which can only sign requests to read | Ethereum, Base (Zama ERC-7984 tokens and confidential vaults) |
+| `zama-acl-delegation` | decrypt | account | network | yes | the reader address's key, which can only sign requests to read | Ethereum (Zama ERC-7984 tokens, those of its confidential vaults among them) |
 | `solana-ct-owner-keys` | decrypt | account | none | yes | the account's ElGamal and AES decryption keys, derived from the owner's wallet; neither can sign | Solana (Token-2022 confidential transfers) |
 | `solana-ct-auditor-key` | decrypt | asset | forward | from when it was the mint's auditor key | the mint's auditor ElGamal key | Solana (Token-2022 confidential transfers) |
 | `eerc-auditor-key` | decrypt | asset | forward | from when it was the token's auditor key | the token's auditor BabyJubJub key | Avalanche C-Chain and any EVM chain (eERC) |
 | `eerc-owner-key` | decrypt | account | none | yes | the account's BabyJubJub key, which cannot submit a transaction | Avalanche C-Chain and any EVM chain (eERC) |
 | `inco-ctoken-session` | decrypt | account | network | yes | the reader's own key; the owner's voucher, scoped to named tokens, lets it ask for decryption | Base (Inco cTokens) |
-| `fhenix-sharing-acp` | decrypt | account | network | yes | the reader's imported sharing permit, with its sealing key | Ethereum, Arbitrum, Base (Fhenix CoFHE) |
+| `fhenix-sharing-acp` | decrypt | account | network | yes | the reader's imported sharing permit, with its sealing key | Ethereum, Arbitrum (Fhenix CoFHE) |
 | `fhenix-token-observer` | decrypt | asset | forward | from when the token named it, and what the token grants of the past | the observer's own permit | Fhenix ERC20Confidential tokens |
 | `coti-aes-key` | decrypt | account | none | yes | the account's AES key | COTI |
 | `coti-encryption-address` | decrypt | account | forward | from when the account named the reader | the reader's own AES key | COTI |
@@ -102,7 +102,7 @@ other key.
 | `stellar-confidential-auditor-key` | decrypt | asset | forward | from when it was the registry's key for the auditor id | the auditor's key; reads every account bound to its id | Stellar (OpenZeppelin confidential tokens) |
 | `aleo-view-key` | view | account | none | yes | the account's view key | Aleo |
 | `aztec-privacy-keys` | view | account | none | yes | the account's privacy secret keys and public keys, never its signing key | Aztec |
-| `railgun-viewing-key` | view | account | none | yes | the wallet's shareable viewing key | Ethereum, Polygon, Arbitrum, BNB Chain (Railgun) |
+| `railgun-viewing-key` | view | account | none | yes | the wallet's shareable viewing key | Ethereum, Polygon, Arbitrum, BNB Chain, Base (Railgun) |
 | `hinkal-nullifying-key` | view | account | none | yes | the account's exported nullifying key; with the account's statement | Ethereum, Base, Arbitrum, Polygon, BNB Chain, Arc (Hinkal) |
 | `tempo-zone-reader` | observer | account | network | yes | the reader's own key, which signs only its sign-in | Tempo zones |
 | `canton-read-as` | observer | account | network | yes | the reader user's token from the participant's identity provider | Canton |

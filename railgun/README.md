@@ -1,6 +1,6 @@
 # confidential-books: Railgun
 
-Books for a Railgun private balance: ERC-20s held in Railgun's shielded pool on Ethereum, Arbitrum, Polygon and BNB Chain
+Books for a Railgun private balance: ERC-20s held in Railgun's shielded pool on Ethereum, Arbitrum, Polygon, BNB Chain and Base
 (and Sepolia for testing). Amounts, senders and recipients inside the pool are encrypted notes.
 
 Family: `view` · method: `railgun-viewing-key` · revocable: `none` (a shared viewing key cannot be withdrawn; the account
