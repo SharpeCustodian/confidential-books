@@ -13,6 +13,12 @@ if (!existsSync(KEYS)) {
 }
 await initializePoseidon();
 const seeds: Record<string, string> = JSON.parse(readFileSync(KEYS, "utf8"));
+/** Adds a test account (the scenario's contractor, new each run) to the keys file, readable by this user only. */
+export function addAccount(name: string) {
+    seeds[name] = Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString("hex");
+    writeFileSync(KEYS, JSON.stringify(seeds), { mode: 0o600 });
+    return keypair(name);
+}
 /** A test account's shielded keypair, from its Ed25519 seed (as a Solana keypair file's first 32 bytes). */
 export const keypair = (name: string) => ShieldedKeypair.fromKeypair(SigningKey.fromEd25519Bytes(Uint8Array.from(Buffer.from(seeds[name], "hex")) as Bytes32));
 

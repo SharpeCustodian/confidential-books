@@ -1,6 +1,6 @@
 {
   "name": "confidential-books-rings",
-  "description": "Books for Solana Privacy Rings: a cbooks adapter that reads an account's private balance with its viewing key, and its nullifier key where given",
+  "description": "Books for Solana Privacy Rings: a cbooks adapter that reads an account's private balance in the Default Ring with its derivation seed, which derives the viewing and nullifier keys and cannot sign",
   "version": "0.1.0",
   "type": "module",
   "license": "Apache-2.0",

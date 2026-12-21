@@ -33,17 +33,18 @@ function material(name: string, text: string) {
     writeFileSync(file, text, { mode: 0o600 });
     return { file, fingerprint: "sha256:" + createHash("sha256").update(text).digest("hex") };
 }
-const seedOf = Object.fromEntries(await Promise.all(["company", "customer", "supplier"].map(async n => [n, material(`${n}.seed`, await derivationSeed(n, seeds[n]))] as const)));
+const seedOf = Object.fromEntries(await Promise.all(["company", "customer", "supplier", "contractor"].map(async n => [n, material(`${n}.seed`, await derivationSeed(n, seeds[n]))] as const)));
 const keypairFile = material("a-solana-keypair.json", JSON.stringify(Array.from(crypto.getRandomValues(new Uint8Array(64)))));
 
 const first = await timeOf("fund the customer and the supplier"), last = await timeOf("the company pays 99.99 to the supplier's public account");
-function request(name: string, account: string, mat: { file: string; fingerprint: string }, from = first - 1, until = last + 1) {
+function request(name: string, account: string, mat: { file: string; fingerprint: string }, from = first - 1, until = last + 1, endpoints = ["env:HELIUS_DEVNET", CHAIN]) {
     const id = `${NET}:${address(account)}`;
-    return { version: "read-request/0", action: "read", material: mat.file, period: { from: iso(from), until: iso(until) }, endpoints: ["env:HELIUS_DEVNET", CHAIN], settings: {},
+    return { version: "read-request/0", action: "read", material: mat.file, period: { from: iso(from), until: iso(until) }, endpoints, settings: {},
         grant: { version: "read-grant/0", id: `urn:uuid:rings-${name}`, family: "view", method: "privacy-rings-derivation-seed", account: id, assets: [`${NET}/token:${m.mint}`],
             material: { kind: "the account's derivation seed: it reads, and cannot spend", fingerprint: mat.fingerprint, held_by: "the test" },
-            from: "2026-12-01T00:00:00Z", revocable: "none", issued_by: id, issued_at: iso(first) } };
+            from: "2026-12-01T00:00:00Z", revocable: "forward", issued_by: id, issued_at: iso(first) } };
 }
+const paidBefore = await timeOf("the company pays the contractor 1,000 privately"), replacedAt = await timeOf("the contractor replaces its viewing key"), paidAfter = await timeOf("the company pays the contractor 2,000 under its new key");
 
 const customer = address("customer"), supplier = address("supplier");
 const cases = [
@@ -59,6 +60,14 @@ const cases = [
         expect: { movements: [["received", "777.770000"], ["paid", "-2500.000000"], ["paid", "-3100.500000"]], closing: "46411.830000" } },
     { name: "the supplier's seed under the company's name", request: request("supplier-as-company", "company", seedOf.supplier), expect: { error: "material-refused" } },
     { name: "a Solana keypair, which can spend", request: request("keypair", "company", keypairFile), expect: { error: "material-refused" } },
+    { name: "the contractor's seed, before it replaced its viewing key", request: request("contractor-before", "contractor", seedOf.contractor, paidBefore - 1, replacedAt),
+        expect: { movements: [["received", "1000.000000"]], closing: "1000.000000" } },
+    { name: "the contractor's seed, from its replacement: none of what came after", request: request("contractor-after", "contractor", seedOf.contractor, replacedAt, paidAfter + 1),
+        expect: { movements: [], problems: 1 } },
+    { name: "the contractor's seed, through its replacement: stopped there", request: request("contractor-through", "contractor", seedOf.contractor, paidBefore - 1, paidAfter + 1),
+        expect: { movements: [["received", "1000.000000"]], problems: 1 } },
+    { name: "an indexer of another network: refused, not read as empty books", request: request("other-network", "company", seedOf.company, first - 1, last + 1, ["https://api.mainnet-beta.solana.com", CHAIN]),
+        expect: { error: "request-invalid" } },
 ];
 const out = join(OUT, "conformance-case.json");
 writeFileSync(out, JSON.stringify({ version: "conformance-case/0", adapter: "rings", cases }, null, 2) + "\n");

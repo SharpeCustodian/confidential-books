@@ -9,6 +9,10 @@
      the company pays 99.99 from its private balance to the supplier's public account  paid                  -99.99
                                                                                           the company holds 45,911.84
 
+   After the month a contractor, new each run, registers; the company pays it 1,000 privately; it replaces its viewing key in the
+   registry (another wallet's, the same signing and nullifier keys); and the company pays it 2,000 under the new key, which its
+   derivation seed does not give.
+
    Run test/setup.ts first (the company needs about 1 devnet SOL). What was done is written to .keys/month.json, for
    test/conformance.ts. HELIUS_DEVNET is a Helius devnet RPC with its key, never printed. */
 import { writeFileSync } from "node:fs";
@@ -17,7 +21,8 @@ import { LocalKeys, SignedTeePolicy } from "@heliuslabs/spr/client";
 import { getCreateSplInterfaceInstructionAsync, getRegisterInstructionAsync, getSetMergeEncryptionInstructionAsync } from "@heliuslabs/spr/instructions";
 import { DepositAsset, TransactWithdrawal, depositInstruction, transactInstruction } from "@heliuslabs/spr/interface";
 import { AssetRegistry, ConfidentialTransfer, ProofInputUtxo, WithdrawalTarget } from "@heliuslabs/spr/transaction";
-import { isWalletRegistered } from "@heliuslabs/spr/wallet";
+import { buildKeyUpdateTransaction, isWalletRegistered } from "@heliuslabs/spr/wallet";
+import { ShieldedAddress, ShieldedKeypair as Keypair, SigningKey } from "@heliuslabs/spr";
 import { getCreateAccountInstruction, getTransferSolInstruction } from "@solana-program/system";
 import { TOKEN_PROGRAM_ADDRESS, getInitializeAccount3Instruction, getInitializeMint2Instruction, getMintSize, getMintToInstruction, getTokenSize } from "@solana-program/token";
 import {
@@ -26,7 +31,7 @@ import {
     setTransactionMessageFeePayerSigner, setTransactionMessageLifetimeUsingBlockhash, signTransactionMessageWithSigners,
     type Address, type Instruction, type TransactionSigner,
 } from "@solana/kit";
-import { keypair } from "./setup.js";
+import { addAccount, keypair } from "./setup.js";
 
 const HELIUS = process.env.HELIUS_DEVNET ?? (() => { throw new Error("set HELIUS_DEVNET to a Helius devnet RPC with its key"); })();
 const client = await createSprClient({ solanaRpcUrl: HELIUS, proverTee: SignedTeePolicy.forNetwork("devnet") });
@@ -58,14 +63,14 @@ async function holding(k: ShieldedKeypair, mint: Address, slot: bigint) {
 }
 
 /** A private payment, or a withdrawal to a public token account, from `from`'s private balance. */
-async function spend(from: ShieldedKeypair, mint: Address, amount: bigint, slot: bigint, to: { private: ShieldedKeypair } | { publicAccount: Address }, what: string) {
+async function spend(from: ShieldedKeypair, mint: Address, amount: bigint, slot: bigint, to: { private: ShieldedKeypair | ShieldedAddress } | { publicAccount: Address }, what: string) {
     const { wallet, balance } = await holding(from, mint, slot);
     const chosen = [...balance.utxos].sort((a, b) => Number(b.amount - a.amount));
     let sum = 0n; const inputs = chosen.filter(u => sum < amount && (sum += u.amount, true));
     if (sum < amount) throw new Error(`${what}: the private balance holds ${sum}, less than ${amount}`);
     const t = new ConfidentialTransfer(from.shieldedAddress(), inputs.map(u => ProofInputUtxo.fromKeypair(u, from)), signer(from).address);
     const [iface, bump] = await getProgramDerivedAddress({ programAddress: SHIELDED_POOL_PROGRAM_ID, seeds: [new TextEncoder().encode("spl_asset_vault"), getAddressEncoder().encode(mint)] });
-    if ("private" in to) t.send(to.private.shieldedAddress(), mint, amount);
+    if ("private" in to) t.send(to.private instanceof ShieldedAddress ? to.private : to.private.shieldedAddress(), mint, amount);
     else t.withdraw(mint, amount, WithdrawalTarget.spl({ recipientTokenAccount: to.publicAccount, splTokenInterface: iface, splInterfaceBump: bump }));
     const data = await client.proveTransact(t.sign(from, wallet.registry), LocalKeys.fromKeypair(from, client.proofService));
     const ix = await transactInstruction({ payer: signer(from), ownerSigners: [signer(from)], inputTree: client.tree, outputTree: client.tree, data,
@@ -113,5 +118,25 @@ slot = await spend(company, mint.address, of(400), slot, { publicAccount: accoun
 slot = await spend(company, mint.address, of(99.99), slot, { publicAccount: accounts.supplier.address }, "the company pays 99.99 to the supplier's public account");
 
 const held = (await holding(company, mint.address, slot)).balance.amount;
+
+// after the month: the contractor, paid before and after it replaces its viewing key
+const contractor = addAccount("contractor");
+await send(signer(company), [getTransferSolInstruction({ source: signer(company), destination: signer(contractor).address, amount: 20_000_000n })], "fund the contractor");
+await send(signer(contractor), [await getRegisterInstructionAsync({ owner: signer(contractor), nullifierPublicKey: contractor.shieldedAddress().nullifierPublicKey, viewingPublicKey: contractor.shieldedAddress().viewingPublicKey.toBytes() }),
+    await getSetMergeEncryptionInstructionAsync({ owner: signer(contractor), scheme: MergeEncryptionScheme.PoseidonCtrV1 })], "the contractor registers a private wallet");
+slot = await spend(company, mint.address, of(1_000), slot, { private: contractor }, "the company pays the contractor 1,000 privately");
+const another = Keypair.fromKeypair(SigningKey.fromEd25519Bytes(crypto.getRandomValues(new Uint8Array(32)) as never));
+const replaced = ShieldedAddress.fromPublicKeys(contractor.shieldedAddress().signingPublicKey, contractor.shieldedAddress().nullifierPublicKey, another.shieldedAddress().viewingPublicKey);
+{
+    const unsigned = await buildKeyUpdateTransaction({ client: client as never, owner: signer(contractor).address, address: replaced });
+    if (!unsigned) throw new Error("the registry already holds the new key");
+    const [signatures] = await (signer(contractor) as unknown as { signTransactions(t: unknown[]): Promise<Record<string, unknown>[]> }).signTransactions([unsigned]);
+    const signed = { ...unsigned, signatures: { ...unsigned.signatures, ...signatures } };
+    await sendTransactionWithoutConfirmingFactory({ rpc: client.solanaRpc })(signed as never, { commitment: "confirmed" });
+    const signature = getSignatureFromTransaction(signed as never);
+    steps.push({ what: "the contractor replaces its viewing key", signature, slot: String(await client.confirmTransaction(signature)) });
+    console.log(`the contractor replaces its viewing key: ${signature}`);
+}
+slot = await spend(company, mint.address, of(2_000), slot, { private: replaced }, "the company pays the contractor 2,000 under its new key");
 writeFileSync(".keys/month.json", JSON.stringify({ mint: mint.address, accounts: Object.fromEntries(Object.entries(accounts).map(([n, a]) => [n, a.address])), steps, held: String(held) }, null, 2), { mode: 0o600 });
 console.log(`\nthe company holds ${Number(held) / 1e6} privately (45,911.84 expected)`);
