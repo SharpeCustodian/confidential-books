@@ -69,6 +69,10 @@ On Liquid testnet:
 or `LIQUID_KEYS=<the .keys folder> bash test.sh liquid`, from the library's top. `test/scenario.ts` issues a test asset of the
 company's own (TUSD, 8 decimals, as USDt has) and runs a month: the customer pays the company 1,234.56 and 777.77; the company
 pays the supplier 2,500, 3,100.50 and 99.99, and moves 1,000 to another address of its own. The company holds 91,311.84.
-`test/conformance.ts` writes nine cases: each wallet's month, the company from the middle of the month, the company's L-BTC
-(a fee on each of its transactions and nothing else), and four refusals (another wallet's descriptor, a descriptor with a private
-key, one with a public blinding key, a recovery phrase).
+`test/conformance.ts` writes ten cases: each wallet's month, the company from the middle of the month, the company's L-BTC
+(a fee on each of its transactions and nothing else), and five refusals (another wallet's descriptor, a descriptor with a private
+key, one with a public blinding key, a recovery phrase, the receiving chain alone). `test/several.ts` reads a payment to two.
+
+Run on 21 and 22 Dec 2026 on Liquid testnet: the month, then the ten cases, all passed, and every good read also in two halves
+(11 cuts), the halves the whole. Blockstream allows some hundreds of questions an hour from one address, and the halves test asks
+more: it was run through `test/keep.mjs`, which asks each server each question once and gives its kept answer after.
