@@ -15,30 +15,31 @@
 //! the spent record minus the change returned. A record received is read once, and the closing tie-out (the movements
 //! add up to the unspent records the chain holds) is its second read.
 
-mod adapter;
-mod chain;
-mod scan;
-
 use anyhow::{anyhow, Result};
 use serde_json::{json, Value};
 use snarkvm_console::account::{Address, ViewKey};
-#[cfg(not(feature = "mainnet"))]
-use snarkvm_console::network::TestnetV0;
-#[cfg(feature = "mainnet")]
-use snarkvm_console::network::MainnetV0;
+use snarkvm_console::network::Network;
+use std::io::Read;
 use std::str::FromStr;
 
-// The network is chosen when the books are built: `cargo build --release` reads Aleo's testnet, `--features mainnet`
-// (into its own target folder) reads mainnet. The network's id enters the function ids the books recompute, and the
-// node's paths name it.
-#[cfg(not(feature = "mainnet"))]
-pub type N = TestnetV0;
-#[cfg(not(feature = "mainnet"))]
-pub const NET: &str = "testnet";
-#[cfg(feature = "mainnet")]
-pub type N = MainnetV0;
-#[cfg(feature = "mainnet")]
-pub const NET: &str = "mainnet";
+// Each network is a type in snarkVM, and its id enters the function ids the books recompute: the same three modules are
+// compiled once for each, and a request is answered by the one its network names. The node's paths name it too.
+#[path = "."]
+pub mod mainnet {
+    pub type N = snarkvm_console::network::MainnetV0;
+    pub const NET: &str = "mainnet";
+    #[path = "adapter.rs"] pub mod adapter;
+    #[path = "chain.rs"] pub mod chain;
+    #[path = "scan.rs"] pub mod scan;
+}
+#[path = "."]
+pub mod testnet {
+    pub type N = snarkvm_console::network::TestnetV0;
+    pub const NET: &str = "testnet";
+    #[path = "adapter.rs"] pub mod adapter;
+    #[path = "chain.rs"] pub mod chain;
+    #[path = "scan.rs"] pub mod scan;
+}
 /// The decimals taken for a token whose program does not say its own (the read then says so).
 pub const D: u32 = 6;
 
@@ -83,7 +84,7 @@ pub fn unix(t: &str) -> Option<i64> {
 
 /// A view key from its file: the key alone, or a keys file ({"view_key": …}). A grant's material must not be able to
 /// spend (spec/grant.md, rule 1): a file holding a private key is refused.
-pub fn view_key_from(path: &str) -> Result<ViewKey<N>> {
+pub fn view_key_from<N: Network>(path: &str) -> Result<ViewKey<N>> {
     let text = std::fs::read_to_string(path)?;
     let t = text.trim();
     if t.starts_with('{') {
@@ -94,14 +95,44 @@ pub fn view_key_from(path: &str) -> Result<ViewKey<N>> {
     if t.starts_with("APrivateKey") { return Err(refuse("material-refused", "the material is a private key, which can spend: give the view key alone")); }
     ViewKey::<N>::from_str(t)
 }
+/// The cbooks adapter: one request on standard input, its answer on standard output.
+fn adapter() -> Result<()> {
+    let manifest: Value = serde_json::from_str(&std::fs::read_to_string("adapter.json")?)?;
+    let id = json!({ "name": manifest["name"], "release": manifest["release"] });
+    let mut input = String::new();
+    std::io::stdin().read_to_string(&mut input)?;
+    match answer(&input) {
+        Ok(mut result) => {
+            result["version"] = json!("read-result/0");
+            result["adapter"] = id;
+            println!("{}", result);
+            Ok(())
+        }
+        Err(e) => {
+            let code = e.downcast_ref::<Refusal>().map(|r| r.0).unwrap_or("internal");
+            eprintln!("{e}");
+            println!("{}", json!({ "version": "read-result/0", "error": { "code": code, "message": e.to_string() } }));
+            std::process::exit(1);
+        }
+    }
+}
+/// The network a request is for, by what it names: the grant's account on a read, the asset on a sync.
+fn answer(input: &str) -> Result<Value> {
+    let req: Value = serde_json::from_str(input).map_err(|_| refuse("request-invalid", "the request is not JSON"))?;
+    let named = req["grant"]["account"].as_str().or(req["asset"].as_str()).unwrap_or("");
+    let on = |net: &str| named.strip_prefix(&format!("aleo:{net}")).is_some_and(|rest| rest.starts_with([':', '/']));
+    if on(mainnet::NET) { mainnet::adapter::answer(&req) }
+    else if on(testnet::NET) || named.is_empty() { testnet::adapter::answer(&req) }
+    else { Err(refuse("method-unsupported", format!("this adapter reads aleo:mainnet and aleo:testnet, not {named}"))) }
+}
 fn main() -> Result<()> {
     let a: Vec<String> = std::env::args().collect();
     match a.get(1).map(String::as_str) {
-        Some("adapter") => adapter::run(),
+        Some("adapter") => adapter(),
         Some("new-key") if a.len() == 3 => {
             // A new random account, written to a file readable by this user only; only the address is shown.
             use std::os::unix::fs::PermissionsExt;
-            let pk = snarkvm_console::account::PrivateKey::<N>::new(&mut rand::rng())?;
+            let pk = snarkvm_console::account::PrivateKey::<testnet::N>::new(&mut rand::rng())?;
             let vk = ViewKey::try_from(&pk)?;
             let addr = Address::try_from(&vk)?;
             std::fs::write(&a[2], json!({"private_key": pk.to_string(), "view_key": vk.to_string(), "address": addr.to_string()}).to_string())?;

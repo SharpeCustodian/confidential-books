@@ -24,7 +24,7 @@ network with its real contracts. No payment of real money has been read on a mai
 
 | protocol | reader | networks | methods | tested on |
 |---|---|---|---|---|
-| Aleo | [`aleo`](aleo) | Aleo testnet (mainnet with a build of its own) | `aleo-view-key` | Leo's local devnode |
+| Aleo | [`aleo`](aleo) | Aleo, Aleo testnet | `aleo-view-key` | Leo's local devnode |
 | Railgun | [`railgun`](railgun) | Ethereum, BNB Chain, Polygon, Arbitrum, Base, Sepolia | `railgun-viewing-key` | a local chain with Railgun's contracts and real proofs |
 | Aztec | [`aztec`](aztec) | Aztec | `aztec-privacy-keys` | Aztec's local network |
 | Hinkal | [`hinkal`](hinkal) | Ethereum, Base, Arbitrum, Polygon, BNB Chain, Arc testnet | `hinkal-nullifying-key` | Arc testnet, with Hinkal's live contracts |

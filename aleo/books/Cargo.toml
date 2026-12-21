@@ -12,7 +12,3 @@ ureq = { version = "2", features = ["json"] }
 serde_json = "1"
 anyhow = "1"
 cbooks-core = { path = "../../core/rust" }
-
-[features]
-# Read Aleo mainnet instead of testnet (the network is a type in snarkVM, chosen at build time).
-mainnet = []

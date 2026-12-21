@@ -54,12 +54,14 @@ counted. Nor is another token of the same program, where it holds many (`…/pro
 ## Use
 
 It is an adapter ([spec/adapter.md](../spec/adapter.md)), written in Rust: `aleo-books adapter` takes the request on
-standard input and answers on standard output, so the front door runs it like any other.
+standard input and answers on standard output, so the front door runs it like any other. One program reads mainnet and
+testnet: each network is a type in snarkVM, the reader is compiled once for each, and a request is answered by the network its
+grant names.
 
     cargo build --release --manifest-path books/Cargo.toml
     npx tsx ../core/cbooks.ts read --grant grant.json --material company.vk --month 2026-12 --endpoint <node> --out books/
 
-The grant names the account (`aleo:testnet:<address>`) and the program in its assets (`aleo:testnet/program:<program
+The grant names the account (`aleo:mainnet:<address>`, or `aleo:testnet:…`) and the program in its assets (`aleo:mainnet/program:<program
 id>`, with `_` written `%5F`, and `/<token id>` for one token of a program that holds many). The material is the view
 key alone: a file that also holds the private key, which can spend, is refused. The account's records are rebuilt from the
 program's first deployment, or from `history_from`, whenever the grant began; the balances are the period's opening and
@@ -86,6 +88,11 @@ mid-month; the same told to begin its history there, where no balance can be sta
 
 `testnet/` holds the same month for Aleo's public testnet (with `token_registry.aleo`); its keys come from a file the
 user keeps, never from this repository.
+
+Both networks through the one program, on 21 Dec 2026: a new account read for three hours on each, through Provable's API
+(`https://api.provable.com/v2`), from a recent block (`history_from`): `usdcx_stablecoin.aleo` on mainnet, to block 25,161,692,
+and `test_usdcx_stablecoin.aleo` on testnet, to block 22,860,127. Each read was confirmed, with nothing in it: this shows the
+network's paths, the program's calls and its blocks' times are read, and not that a payment of real money is opened.
 
 ## What varies
 

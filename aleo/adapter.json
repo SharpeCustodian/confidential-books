@@ -6,7 +6,7 @@
   "methods": {
     "aleo-view-key": { "scope": "account", "revocable": "none", "material": true, "fees": true }
   },
-  "networks": ["aleo:testnet"],
+  "networks": ["aleo:mainnet", "aleo:testnet"],
   "history": "full",
   "positions": "block",
   "actions": ["read", "sync"],
@@ -15,6 +15,6 @@
     "decimals": { "required": false, "meaning": "the token's decimals, where its program does not say them (token_registry.aleo does); 6 by default" },
     "history_from": { "required": false, "meaning": "the block to rebuild the account's records from, where it is known to have held none before; the program's first deployment by default" }
   },
-  "requires": { "build": "cargo build --release --manifest-path books/Cargo.toml (for mainnet: --features mainnet, into its own target folder, and list aleo:mainnet)" },
+  "requires": { "build": "cargo build --release --manifest-path books/Cargo.toml" },
   "run": ["books/target/release/aleo-books", "adapter"]
 }

@@ -1,44 +1,23 @@
 //! The adapter (spec/adapter.md): one request on standard input, one read-result/0 on standard output. `read` reads an
 //! account with its view key; `sync` brings a program's public history in the state folder up to date, with no key.
 
-use crate::chain::{block, confirmed_by, deployed_at, host, latest_height, listed, program_calls, registered_decimals, source, sync, REGISTRY};
-use crate::scan::{movement, scan, Records};
-use crate::{refuse, units, unix, utc, view_key_from, Refusal, D, N, NET};
+use super::chain::{block, confirmed_by, deployed_at, host, latest_height, listed, program_calls, registered_decimals, source, sync, REGISTRY};
+use super::scan::{movement, scan, Records};
+use super::{N, NET};
+use crate::{refuse, units, unix, utc, view_key_from, Refusal, D};
 use anyhow::Result;
 use serde_json::{json, Value};
 use snarkvm_console::account::Address;
 use snarkvm_console::program::ProgramID;
 use snarkvm_console::types::Field;
-use std::io::Read;
 use std::path::PathBuf;
 use std::str::FromStr;
 
-pub fn run() -> Result<()> {
-    let manifest: Value = serde_json::from_str(&std::fs::read_to_string("adapter.json")?)?;
-    let id = json!({ "name": manifest["name"], "release": manifest["release"] });
-    let mut input = String::new();
-    std::io::stdin().read_to_string(&mut input)?;
-    match answer(&input) {
-        Ok(mut result) => {
-            result["version"] = json!("read-result/0");
-            result["adapter"] = id;
-            println!("{}", result);
-            Ok(())
-        }
-        Err(e) => {
-            let code = e.downcast_ref::<Refusal>().map(|r| r.0).unwrap_or("internal");
-            eprintln!("{e}");
-            println!("{}", json!({ "version": "read-result/0", "error": { "code": code, "message": e.to_string() } }));
-            std::process::exit(1);
-        }
-    }
-}
-
-fn answer(input: &str) -> Result<Value> {
-    let req: Value = serde_json::from_str(input).map_err(|_| refuse("request-invalid", "the request is not JSON"))?;
+/// The answer to a request for this network (main.rs chooses the network).
+pub fn answer(req: &Value) -> Result<Value> {
     match (req["version"].as_str(), req["action"].as_str()) {
-        (Some("read-request/0"), Some("read")) => read(&req),
-        (Some("sync-request/0"), _) => keep(&req),
+        (Some("read-request/0"), Some("read")) => read(req),
+        (Some("sync-request/0"), _) => keep(req),
         (Some("read-request/0"), _) => Err(refuse("request-invalid", "this adapter answers read and sync only")),
         _ => Err(refuse("request-invalid", "the request is not a read-request/0, nor a sync-request/0")),
     }
@@ -83,7 +62,7 @@ fn read(req: &Value) -> Result<Value> {
     let (program, token_id) = program_of(asset)?;
     let asset = asset.unwrap_or_default();
     let token = token_id.as_deref().map(|t| Field::<N>::from_str(t).map_err(|_| refuse("request-invalid", format!("{t} is not a token id")))).transpose()?;
-    let vk = view_key_from(req["material"].as_str().unwrap_or("")).map_err(|e| if e.downcast_ref::<Refusal>().is_some() { e }
+    let vk = view_key_from::<N>(req["material"].as_str().unwrap_or("")).map_err(|e| if e.downcast_ref::<Refusal>().is_some() { e }
         else { refuse("material-refused", "the material is not an Aleo view key, nor a keys file holding one") })?;
     if Address::<N>::try_from(&vk)?.to_string() != account { return Err(refuse("material-refused", "this view key is not the grant's account's")); }
     let node = node_of(req)?;

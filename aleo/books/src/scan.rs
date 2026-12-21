@@ -3,8 +3,9 @@
 //! Each call is opened on its own first (does this key own a record it made, did this account call it, what did it enter):
 //! the slow part, shared among the processor's cores. The books are then kept in order, from one call to the next.
 
-use crate::chain::Call;
-use crate::{units, utc, N};
+use super::chain::Call;
+use super::N;
+use crate::{units, utc};
 use anyhow::{anyhow, Result};
 use serde_json::{json, Value};
 use snarkvm_console::account::{Address, GraphKey, ViewKey};
