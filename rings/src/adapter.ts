@@ -16,7 +16,7 @@
    that the movements add up to the outputs the account has not spent. */
 import { createSprClient, initializePoseidon, LocalShieldedKeys, SOL_MINT, Wallet, syncWallet } from "@heliuslabs/spr";
 import { AssetRegistry } from "@heliuslabs/spr/transaction";
-import { AdapterError, isoSecond, materialText, serve, type Balance, type NetworkFee, type ReadRequest } from "../../core/adapter.js";
+import { AdapterError, isoSecond, materialText, patiently, serve, type Balance, type NetworkFee, type ReadRequest } from "../../core/adapter.js";
 import { checkReads, units, type Movement, type Read } from "../../core/spec.js";
 
 const NETWORKS: Record<string, "devnet" | "mainnet"> = { "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1": "devnet", "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp": "mainnet" };
@@ -30,15 +30,20 @@ const base58 = (bytes: Uint8Array): string => {
 const hex = (b: Uint8Array) => Buffer.from(b).toString("hex");
 const host = (url: string) => { try { return new URL(url).host; } catch { return "the endpoint"; } };
 
-/** A Solana JSON-RPC question; an error names the endpoint by its host alone, never its key. */
+/** A Solana JSON-RPC question, asked again while the endpoint says it is asked too much (core's patiently); an error names the
+    endpoint by its host alone, never its key. */
 async function rpc<T>(url: string, method: string, params: unknown[]): Promise<T> {
-    let body: { result?: T; error?: { message?: string } };
     try {
-        const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) });
-        body = await r.json() as typeof body;
+        return await patiently(async () => {
+            const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) });
+            const retryAfter = r.headers.get("retry-after"), text = await r.text();
+            let body: { result?: T; error?: { message?: string; code?: number } } | undefined;
+            try { body = JSON.parse(text); } catch { /* not JSON: said below by its status */ }
+            if (body?.error) throw Object.assign(new Error(body.error.message ?? `error ${body.error.code}`), { retryAfter });
+            if (!body || !r.ok) throw Object.assign(new Error(`status ${r.status}: ${text.slice(0, 120)}`), { retryAfter });
+            return body.result as T;
+        });
     } catch (e) { throw new AdapterError("endpoint-failed", `${host(url)} did not answer ${method}: ${(e as Error).message}`); }
-    if (body.error) throw new AdapterError("endpoint-failed", `${host(url)} refused ${method}: ${body.error.message ?? "no reason given"}`);
-    return body.result as T;
 }
 
 interface TokenBalance { accountIndex: number; mint: string; owner?: string; uiTokenAmount: { amount: string; decimals: number } }
