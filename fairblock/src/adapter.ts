@@ -126,15 +126,16 @@ async function read(req: ReadRequest) {
     const asker = (e: { args: Record<string, unknown> }) => getAddress(String(e.args.sender ?? e.args.ownerAddr));
     const keyOf = (kind: string, e: { args: Record<string, unknown> }) => `${kind}:${asker(e)}:${e.args.txId}`;
     const requested = new Map(parsed.filter(x => x.e.name.endsWith("Requested")).map(x => [keyOf(x.e.name.replace("Requested", ""), x.e), x]));
-    // a request made before the period and carried out in it: found by who asked and its id, in the week before the period
+    // a request made before the period and carried out in it: found by who asked and its id, in the day before the period (Fairblock's
+    // network carries a request out within seconds)
     const blockTime = async (n: number) => Date.parse(await a.timeOf(n)) / 1000, sample = Math.max(0, span.first - 10_000);
     const perSecond = (span.first - sample) / Math.max(1, (await blockTime(span.first)) - (await blockTime(sample)));
-    const weekBack = Math.max(0, span.first - Math.ceil(perSecond * 7 * 86_400));
+    const dayBack = Math.max(0, span.first - Math.ceil(perSecond * 86_400));
     for (const { e } of parsed.filter(x => (x.e.name === "DepositProcessed" || x.e.name === "TransferProcessed") && !requested.has(keyOf(x.e.name.replace("Processed", ""), x.e)))) {
         const kind = e.name.replace("Processed", ""), event = MIRROR.getEvent(`${kind}Requested`)!, id = "0x" + BigInt(e.args.txId).toString(16).padStart(64, "0");
         const where = kind === "Transfer" ? [event.topicHash, topicOf(asker(e)), null, id] : [event.topicHash, topicOf(asker(e)), id];
         let found: { l: Log; e: ReturnType<typeof parse> } | undefined;
-        for (let to = span.first - 1; !found && to >= weekBack; to -= 50_000) found = (await of(where, Math.max(weekBack, to - 49_999), to)).map(l => ({ l, e: parse(l) })).find(x => x.e);
+        for (let to = span.first - 1; !found && to >= dayBack; to -= 50_000) found = (await of(where, Math.max(dayBack, to - 49_999), to)).map(l => ({ l, e: parse(l) })).find(x => x.e);
         if (found) requested.set(keyOf(kind, e), found as never);
     }
 
@@ -149,7 +150,7 @@ async function read(req: ReadRequest) {
         const token = kind === "ApplyPending" ? null : getAddress(e.args.token);
         if (token && token !== s.token) continue;
         const read = (what: string, amount: bigint, how: string): Read => ({ what, how, amount: u(amount), source: a.host });
-        const unasked = ask ? undefined : "its request was not found in the week before the period: the amount is the step in the balance alone";
+        const unasked = ask ? undefined : "its request was not found in the day before the period: the amount is the step in the balance alone";
         const follows = (which: string, now: bigint | null, expected: bigint) => {
             if (now !== null && now !== expected && !inside) problems.push(`COULD NOT CONFIRM: in block ${block} the account's ${which} balance is ${u(now)}, and the movements before it make ${u(expected)}: one between them is not among the contract's events the endpoint gave`);
         };

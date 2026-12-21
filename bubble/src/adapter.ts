@@ -98,7 +98,8 @@ async function read(req: ReadRequest) {
         decimals, first, last, timeOf: n => a.timeOf(n),
         balanceAt: async n => opened.value(balances.get(n)!), unopened: n => opened.why(balances.get(n)!),
         balance: { how: `the account's encrypted balance, opened ${how},`, source: b.host } });
-    for (const m of r.movements) if (transfers.some(t => t.tx === m.transaction && t.value !== undefined && t.from !== ZERO && t.to !== ZERO)) m.visibility = "public";
+    // public: a transfer whose amount the token states, a shield and an unshield (their amounts are in the events)
+    for (const m of r.movements) if (transfers.some(t => t.tx === m.transaction && (t.value !== undefined || t.stated !== undefined))) m.visibility = "public";
     const notes: string[] = [], problems: string[] = [];
     if (anonymous) problems.push(`COULD NOT READ: the account turned some of this token into ${anonymous} anonymous token(s) (OPRF), which this reader does not follow: what it spends or receives of them is not in these books`);
     const balancesOut = r.opening === null || r.closing === null ? [] : [{ account: `${network}:${s.account}`, asset: req.grant.assets![0], opening: units(r.opening, decimals), closing: units(r.closing, decimals) }];

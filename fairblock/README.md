@@ -38,7 +38,7 @@ Moving the pending balance to the available one moves nothing, and is checked ag
 through moved nothing. A request is known by who asked and its number: each account's requests are counted on their own.
 
 Fairblock's software opens values up to 42,949,672.95; one above that is said so, as a value not read. A request made before the
-period and carried out in it is looked for in the week before the period; one not found there leaves the amount to the balance
+period and carried out in it is looked for in the day before the period; one not found there leaves the amount to the balance
 step alone, and the read says so.
 
 Amounts are in the contract's own scale, hundredths of the token (its SDK turns a token amount into that scale before it asks, and
