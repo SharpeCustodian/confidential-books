@@ -41,7 +41,7 @@ was given, shown, refused and withdrawn is in a log that shows if it was changed
 
 | folder | reads |
 |---|---|
-| [`zama`](zama), [`fhenix`](fhenix), [`inco`](inco), [`coti`](coti), [`bubble`](bubble) | tokens whose balances and amounts are encrypted, on Ethereum, Base, COTI and the chains Bubble runs on |
+| [`zama`](zama), [`fhenix`](fhenix), [`inco`](inco), [`coti`](coti), [`bubble`](bubble), [`fairblock`](fairblock) | tokens whose balances and amounts are encrypted, on Ethereum, Base, Arbitrum, COTI and the chains Bubble runs on |
 | [`eerc`](eerc), [`solana`](solana), [`stellar`](stellar), [`aptos`](aptos) | the same on Avalanche, Solana, Stellar and Aptos, with the account's own key or its auditor's |
 | [`liquid`](liquid) | Liquid's confidential transactions (USDt among them), with a watch-only wallet's blinding key |
 | [`aleo`](aleo), [`railgun`](railgun), [`aztec`](aztec), [`hinkal`](hinkal), [`rings`](rings) | payments kept as private records, with a viewing key |

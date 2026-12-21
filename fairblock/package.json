@@ -1,0 +1,19 @@
+{
+  "name": "confidential-books-fairblock",
+  "description": "Books for Fairblock's Stabletrust confidential balances: a cbooks adapter that reads an account with its homomorphic key, which the wallet derives from a signature and which signs nothing",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@fairblock/stabletrust": "2.0.17",
+    "ethers": "6.16.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "version": "read-adapter/0",
+  "name": "fairblock",
+  "release": "0.1.0",
+  "family": "decrypt",
+  "methods": {
+    "fairblock-homomorphic-key": { "scope": "account", "revocable": "none", "material": true, "fees": true }
+  },
+  "networks": ["eip155:1", "eip155:42161", "eip155:8453", "eip155:84532", "eip155:11155111", "eip155:421614"],
+  "history": "full",
+  "positions": "block",
+  "endpoints": 2,
+  "actions": ["read", "check"],
+  "settings": {
+    "contract": { "required": false, "meaning": "a Stabletrust contract other than Fairblock's own on the chain" }
+  },
+  "requires": { "node": ">=20" },
+  "run": ["npx", "--no-install", "tsx", "src/adapter.ts"]
+}

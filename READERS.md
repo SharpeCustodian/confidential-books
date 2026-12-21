@@ -18,6 +18,7 @@ network with its real contracts. No payment of real money has been read on a mai
 | Inco cTokens | [`inco`](inco) | Base, Base Sepolia | `inco-ctoken-session` | Base Sepolia, with Inco's live contracts |
 | Fhenix CoFHE, ERC-7984 and ERC20Confidential tokens | [`fhenix`](fhenix) | Ethereum, Arbitrum, and their test networks; Base Sepolia | `fhenix-sharing-acp`, `fhenix-token-observer` | CoFHE's mocks; Base Sepolia, with CoFHE's threshold network |
 | COTI private tokens | [`coti`](coti) | COTI, COTI testnet | `coti-aes-key`, `coti-encryption-address` | COTI testnet |
+| Fairblock Stabletrust (CUSD among them) | [`fairblock`](fairblock) | Ethereum, Arbitrum, Base, and their test networks | `fairblock-homomorphic-key` | Base Sepolia, with Fairblock's live contract and network |
 | Soda Labs' Bubble private tokens | [`bubble`](bubble) | Ethereum, Arbitrum, Polygon, Celo, Avalanche, Sepolia | `bubble-view-permission` | Sepolia, with Bubble's live testnet |
 | Aptos Confidential Assets | [`aptos`](aptos) | Aptos, Aptos devnet | `aptos-confidential-decryption-key` | Aptos devnet, with Aptos's own module |
 | Liquid confidential transactions | [`liquid`](liquid) | Liquid, Liquid testnet | `liquid-ct-descriptor` | Liquid testnet |
