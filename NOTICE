@@ -13,3 +13,5 @@ are MIT, ISC, BSD or Apache-2.0. Those that are not, at the versions the lock fi
 - fhenix, zama: tfhe and Zama's own packages are BSD-3-Clause-Clear, which gives no licence to patents.
 - hinkal, magicblock: rpc-websockets is LGPL-3.0.
 - aztec: Aztec's packages state no licence in themselves; their repository (AztecProtocol/aztec-packages) does.
+- aptos: its test scripts, and not the reader, use Aptos's own SDK (@aptos-labs/ts-sdk), under Aptos's Innovation-Enabling Source
+  Code Licence, which is not an open one.

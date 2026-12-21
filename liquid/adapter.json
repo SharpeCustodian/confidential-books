@@ -1,0 +1,19 @@
+{
+  "version": "read-adapter/0",
+  "name": "liquid",
+  "release": "0.1.0",
+  "family": "view",
+  "methods": {
+    "liquid-ct-descriptor": { "scope": "account", "revocable": "none", "material": true, "fees": true }
+  },
+  "networks": ["bip122:1466275836220db2944ca059a3a10ef6", "bip122:a771da8e52ee6ad581ed1e9a99825e5b"],
+  "history": "full",
+  "positions": "block",
+  "endpoints": 2,
+  "actions": ["read", "check"],
+  "settings": {
+    "precision": { "required": false, "meaning": "the asset's precision (its decimals), where Liquid's asset registry does not have it; without either, amounts are in the asset's own units" }
+  },
+  "requires": { "node": ">=20" },
+  "run": ["npx", "--no-install", "tsx", "src/adapter.ts"]
+}

@@ -1,0 +1,17 @@
+{
+  "version": "read-adapter/0",
+  "name": "aptos",
+  "release": "0.1.0",
+  "family": "decrypt",
+  "methods": {
+    "aptos-confidential-decryption-key": { "scope": "account", "revocable": "forward", "material": true, "fees": true }
+  },
+  "networks": ["aptos:1", "aptos:*"],
+  "history": "full",
+  "positions": "ledger",
+  "endpoints": 2,
+  "actions": ["read", "check"],
+  "settings": {},
+  "requires": { "node": ">=20" },
+  "run": ["npx", "--no-install", "tsx", "src/adapter.ts"]
+}

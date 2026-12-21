@@ -17,9 +17,10 @@
 #   MNEMONIC_FILE     a test mnemonic with test money                          hinkal, inco, coti
 #   COTI_ARTIFACTS, STEALTH_OUT, OZ and CFG, MAGICBLOCK_KEYS                   coti, inco, stellar, magicblock
 #   RINGS_KEYS, HELIUS_DEVNET  the test accounts' .keys (the company with devnet SOL); a Helius devnet RPC with its key   rings
+#   LIQUID_KEYS       the test wallets' .keys (the company with test L-BTC)                                              liquid
 set -uo pipefail
 {   # read whole before any of it runs: bash reads a script as it goes, and this one may be edited meanwhile
-LOCAL="core access stealth zama eerc fhenix railgun aztec canton tempo aleo solana" PUBLIC="inco coti stellar magicblock hinkal rings"
+LOCAL="core access stealth zama eerc fhenix railgun aztec canton tempo aleo solana" PUBLIC="inco coti stellar magicblock hinkal rings aptos liquid"
 WORK="${WORK:-$(mktemp -d "${TMPDIR:-/tmp}/cbooks-test.XXXXXX")}"; mkdir -p "$WORK"
 COPY="$WORK/copy-$$"; mkdir -p "$COPY"
 cp -Rc "$(cd "$(dirname "$0")" && pwd)/." "$COPY" 2>/dev/null || cp -R "$(cd "$(dirname "$0")" && pwd)/." "$COPY"     # copy-on-write where the disk can
@@ -78,7 +79,9 @@ t_stellar() { need OZ CFG; (cd "$COPY/stellar" && VECTORS="$OZ/packages/confiden
 t_magicblock() { need MAGICBLOCK_KEYS; cd "$COPY/magicblock" && rm -rf .keys && cp -R "$MAGICBLOCK_KEYS" .keys && npx tsx test/books.ts && npx tsx test/live.ts && conform conformance-case.json devnet-tee.magicblock.app; local r=$?; REVOKE=1 npx tsx test/live.ts; return $r; }
 
 # Helius's indexer is the protocol's own service: the case names it env:HELIUS_DEVNET, so its host is allowed by name
-t_rings() { need RINGS_KEYS; [ -n "${HELIUS_DEVNET:-}" ] || { echo "SKIPPED: set HELIUS_DEVNET"; exit 77; }; cd "$COPY/rings" && rm -rf .keys && cp -R "$RINGS_KEYS" .keys && npx tsx test/scenario.ts && cases rings devnet.helius-rpc.com; }
+t_rings() { need RINGS_KEYS; [ -n "${HELIUS_DEVNET:-}" ] || { echo "SKIPPED: set HELIUS_DEVNET"; exit 77; }; cd "$COPY/rings" && npx tsx test/offline.ts && rm -rf .keys && cp -R "$RINGS_KEYS" .keys && npx tsx test/scenario.ts && cases rings devnet.helius-rpc.com; }
+t_aptos() { cd "$COPY/aptos" && rm -rf .keys && npx tsx test/setup.ts && npx tsx test/scenario.ts && cases aptos; }   # new accounts each run: APT is the one asset
+t_liquid() { need LIQUID_KEYS; cd "$COPY/liquid" && rm -rf .keys && cp -R "$LIQUID_KEYS" .keys && npx tsx test/setup.ts && npx tsx test/scenario.ts && cases liquid; }
 
 failed=0; summary=""
 for t in ${@:-$LOCAL}; do

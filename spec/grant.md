@@ -104,7 +104,9 @@ other key.
 | `aztec-privacy-keys` | view | account | none | yes | the account's privacy secret keys and public keys, never its signing key | Aztec |
 | `railgun-viewing-key` | view | account | none | yes | the wallet's shareable viewing key | Ethereum, Polygon, Arbitrum, BNB Chain, Base (Railgun) |
 | `hinkal-nullifying-key` | view | account | none | yes | the account's exported nullifying key; with the account's statement | Ethereum, Base, Arbitrum, Polygon, BNB Chain, Arc (Hinkal) |
-| `privacy-rings-derivation-seed` | view | account | none | yes | the wallet's derivation seed, from which its viewing and nullifier keys derive; it cannot sign | Solana (Solana Privacy Rings) |
+| `privacy-rings-derivation-seed` | view | account | forward | yes | the wallet's derivation seed, from which its viewing and nullifier keys derive; it cannot sign (the wallet can replace its viewing key in the registry) | Solana (Solana Privacy Rings) |
+| `aptos-confidential-decryption-key` | decrypt | account | forward | yes | the account's decryption key for the asset, which is not its signing key and signs nothing (the account can replace it on the network) | Aptos (Confidential Assets) |
+| `liquid-ct-descriptor` | view | account | none | yes | the wallet's CT descriptor: its public keys and its SLIP-77 blinding key, which opens amounts and assets and signs nothing | Liquid |
 | `tempo-zone-reader` | observer | account | network | yes | the reader's own key, which signs only its sign-in | Tempo zones |
 | `canton-read-as` | observer | account | network | yes | the reader user's token from the participant's identity provider | Canton |
 | `magicblock-permission-member` | observer | account | network | only what was watched | the reader's own key, which signs only its sign-in | MagicBlock's private network (Solana) |

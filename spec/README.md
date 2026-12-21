@@ -63,7 +63,10 @@ in, so that they can be read, checked and booked in the same way.
 | `railgun:<chain id>`, `railgun:<chain id>:<0zk address>`, `…/erc20:<token>` | Railgun's private accounts on an EVM chain (not EVM addresses), and an ERC-20 held in its pool | a Railgun CAIP namespace |
 | `…/hinkal:<pool>/<ERC-20>` | an ERC-20 held in Hinkal's pool (its accounts are EVM addresses, so the pool marks the private balance apart from the public one) | a registered asset namespace |
 | `ctoken:<contract>` | a Stellar confidential token contract (OpenZeppelin's) as a CAIP-19 asset (`stellar:<network>/ctoken:<contract>`) | a registered asset namespace |
+| `fungible:<metadata>` | an Aptos fungible asset as a CAIP-19 asset (`aptos:<chain id>/fungible:<metadata object address>`, the address in long form); accounts are `aptos:<chain id>:<address>`, the address in long form | an Aptos asset namespace |
 
+Liquid is named as Elements' own ELIP-144 names it: `bip122:<genesis>` for the network, `bip122:<genesis>:<wallet id>` for an
+account (the descriptor's ELIP-152 wallet id, which shows no address), and `bip122:<genesis>/elip144:<asset id>` for an asset.
 A Tempo zone is an EVM chain with its own chain id, so it is named `eip155:<zone chain id>`. MagicBlock's private
 network holds Solana accounts, so they keep their Solana names.
 

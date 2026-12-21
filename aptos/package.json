@@ -1,0 +1,25 @@
+{
+  "name": "confidential-books-aptos",
+  "description": "Books for Aptos Confidential Assets: a cbooks adapter that reads an account's confidential balance with its decryption key, which cannot sign",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "setup": "tsx test/setup.ts",
+    "scenario": "tsx test/scenario.ts"
+  },
+  "dependencies": {
+    "@noble/curves": "2.5.1",
+    "@noble/hashes": "2.5.1"
+  },
+  "devDependencies": {
+    "@aptos-labs/confidential-assets": "0.9.0",
+    "@aptos-labs/ts-sdk": "6.3.1",
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3"
+  }
+}

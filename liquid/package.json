@@ -1,0 +1,22 @@
+{
+  "name": "confidential-books-liquid",
+  "description": "Books for Liquid's confidential transactions: a cbooks adapter that reads a watch-only wallet with its blinding key, which unblinds and cannot spend",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "setup": "tsx test/setup.ts",
+    "scenario": "tsx test/scenario.ts"
+  },
+  "dependencies": {
+    "lwk_node": "0.21.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3"
+  }
+}

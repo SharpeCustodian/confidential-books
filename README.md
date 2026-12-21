@@ -42,7 +42,8 @@ was given, shown, refused and withdrawn is in a log that shows if it was changed
 | folder | reads |
 |---|---|
 | [`zama`](zama), [`fhenix`](fhenix), [`inco`](inco), [`coti`](coti) | tokens whose balances and amounts are encrypted, on Ethereum, Base and COTI |
-| [`eerc`](eerc), [`solana`](solana), [`stellar`](stellar) | the same on Avalanche, Solana and Stellar, with the account's own key or its auditor's |
+| [`eerc`](eerc), [`solana`](solana), [`stellar`](stellar), [`aptos`](aptos) | the same on Avalanche, Solana, Stellar and Aptos, with the account's own key or its auditor's |
+| [`liquid`](liquid) | Liquid's confidential transactions (USDt among them), with a watch-only wallet's blinding key |
 | [`aleo`](aleo), [`railgun`](railgun), [`aztec`](aztec), [`hinkal`](hinkal), [`rings`](rings) | payments kept as private records, with a viewing key |
 | [`tempo`](tempo), [`canton`](canton), [`magicblock`](magicblock) | private ledgers that name their readers |
 | [`stealth`](stealth) | one-time addresses: ERC-5564, Umbra and Fluidkey |
