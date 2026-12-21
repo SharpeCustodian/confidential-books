@@ -26,6 +26,8 @@ function material(name: string, text: string) {
 const keyOf = Object.fromEntries(["company", "customer", "supplier"].map(n => [n, material(`${n}.key`, readFileSync(join(dirname(file), `fairblock-${n}.key`), "utf8"))] as const));
 const walletKey = material("company-wallet.key", HDNodeWallet.fromPhrase(readFileSync(need("MNEMONIC_FILE"), "utf8").trim(), undefined, "m/44'/60'/0'/0/0").privateKey);
 const phrase = material("a-recovery-phrase", "abandon ".repeat(11) + "about");
+// the account's public key, which anyone reads on the contract, with a secret that is not its own
+const halfRight = material("public-key-other-secret.key", Buffer.concat([Buffer.from(readFileSync(keyOf.company.file, "utf8"), "base64").subarray(0, 32), Buffer.from(crypto.getRandomValues(new Uint8Array(32)))]).toString("base64"));
 
 const first = await timeOf("the supplier opens its confidential account") + 1, last = await timeOf("the company withdraws 0.40") + 120;
 function request(name: string, who: string, mat: { file: string; fingerprint: string }, from = first, until = last) {
@@ -49,6 +51,10 @@ const cases = [
     { name: "the supplier's key under the company's name", request: request("supplier-as-company", "company", keyOf.supplier), expect: { error: "material-refused" } },
     { name: "the company's wallet key, which can spend", request: request("wallet-key", "company", walletKey), expect: { error: "material-refused" } },
     { name: "a recovery phrase, which can spend", request: request("phrase", "company", phrase), expect: { error: "material-refused" } },
+    { name: "the account's public key with a secret that is not its own", request: request("half-right", "company", halfRight), expect: { error: "material-refused" } },
+    // the deposit asked for before the period and carried out in it: its request is found before the period
+    { name: "the company from between its deposit's request and its carrying-out", request: request("company-between", "company", keyOf.company, await timeOf("the company deposits 5.00") + 1),
+        expect: { movements: [["public to private", "5.00"], ["received", "1.23"], ["received", "0.45"], ["paid", "-2.50"], ["paid", "-1.10"], ["private to public", "-0.40"]], closing: "2.68" } },
 ];
 const out = join(OUT, "conformance-case.json");
 writeFileSync(out, JSON.stringify({ version: "conformance-case/0", adapter: "fairblock", cases }, null, 2) + "\n");

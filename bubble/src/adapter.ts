@@ -59,18 +59,25 @@ async function read(req: ReadRequest) {
     const decimals = Number(await a.ask<bigint>(TOKEN, s.token, "decimals"));
     const topic = (name: string) => TOKEN.getEvent(name)!.topicHash;
     const logs = (name: string, topics: (string | null)[]) => logsIn((fromBlock, toBlock) => a.getLogs({ address: s.token, topics: [topic(name), ...topics], fromBlock, toBlock }), first, last);
-    type T = { block: number; tx: string; from: string; to: string; index: number; handle?: string; value?: bigint };
+    type T = { block: number; tx: string; from: string; to: string; index: number; handle?: string; value?: bigint; stated?: bigint };
     const parse = (l: { blockNumber: number; transactionHash: string; index: number; topics: string[]; data: string }) => ({ block: l.blockNumber, tx: l.transactionHash, index: l.index, args: TOKEN.parseLog(l)!.args });
     const transfers: T[] = [
         ...(await a.accountLogs(s.token, topic("PrivateTransfer"), s.account, first, last)).map(parse).map(x => ({ block: x.block, tx: x.tx, index: x.index, from: getAddress(x.args.from), to: getAddress(x.args.to), handle: asHandle(x.args.amount) })),
-        ...(await a.accountLogs(s.token, topic("Transfer"), s.account, first, last)).map(parse).map(x => ({ block: x.block, tx: x.tx, index: x.index, from: getAddress(x.args._from), to: getAddress(x.args._to), value: BigInt(x.args._value) })),
+        // a transfer with its amount in public: the token states it whether or not the transfer went through (that is encrypted), so the
+        // amount is taken as stated only where the payer itself sent it; one another sent for the payer (transferFrom) is confirmed by
+        // the balance alone, or said to be unread
+        ...await Promise.all((await a.accountLogs(s.token, topic("Transfer"), s.account, first, last)).map(parse).map(async x => {
+            const from = getAddress(x.args._from), sender = getAddress((await a.receipt(x.tx)).from);
+            return { block: x.block, tx: x.tx, index: x.index, from, to: getAddress(x.args._to), ...(sender === from ? { value: BigInt(x.args._value) } : { stated: BigInt(x.args._value) }) };
+        })),
         // a shield is money in from the account's public balance; an unshield it asked for, money out (to itself, or to the token's master)
         ...(await logs("Shield", [topicOf(s.account)])).map(parse).map(x => ({ block: x.block, tx: x.tx, index: x.index, from: ZERO, to: s.account, value: BigInt(x.args.amount) })),
     ];
     const master = await a.ask<string>(TOKEN, s.token, "master");
     for (const to of new Set([s.account, ...(master && master !== ZERO ? [getAddress(master)] : [])])) for (const l of await logs("UnshieldRequested", [topicOf(to)])) {
         const x = parse(l);
-        if (to !== s.account && getAddress((await a.receipt(x.tx)).from) !== s.account) continue;     // another's request to the master
+        // the account's own request only: another holder's unshield to the master (where the account is the master) is no movement of this balance
+        if (getAddress((await a.receipt(x.tx)).from) !== s.account) continue;
         transfers.push({ block: x.block, tx: x.tx, index: x.index, from: s.account, to: to === s.account ? ZERO : to, value: BigInt(x.args.amount) });
     }
     transfers.sort((x, y) => x.block - y.block || x.index - y.index);
@@ -83,9 +90,9 @@ async function read(req: ReadRequest) {
     await opened.all([...transfers.flatMap(t => (t.handle ? [t.handle] : [])), ...balances.values()]);
 
     const network = `eip155:${s.chainId}`, how = "through Bubble, to the reader's key on the account's behalf";
-    const moves = await sidesOf(s.account, transfers, async t => (t.handle ? opened.value(t.handle) : t.value!), { mint: "public to private", burn: "private to public" },
+    const moves = await sidesOf(s.account, transfers, async t => (t.handle ? opened.value(t.handle) : t.value ?? null), { mint: "public to private", burn: "private to public" },
         { what: "transfer amount", how: `the transfer's own amount: a private one's handle opened ${how}; a shield's, an unshield's or a public transfer's as the event states it`, source: a.host },
-        undefined, t => `the transfer's amount: ${t.handle ? opened.why(t.handle) : "none"}`);
+        undefined, t => `the transfer's amount: ${t.handle ? opened.why(t.handle) : t.stated !== undefined ? `the token says ${units(t.stated, decimals)} whether or not it went through, and another than the payer sent it` : "none"}`);
     const r = await bookMoves(moves, {
         record: { network, rail: "bubble", family: "decrypt", account: `${network}:${s.account}`, asset: req.grant.assets![0], grant: req.grant.id },
         decimals, first, last, timeOf: n => a.timeOf(n),

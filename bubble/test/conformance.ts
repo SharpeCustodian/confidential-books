@@ -13,8 +13,8 @@ const need = (n: string) => process.env[n] ?? (() => { throw new Error(`set ${n}
 const OUT = need("OUT"), s = JSON.parse(readFileSync(need("SCENARIO"), "utf8")) as { chain: number; token: string; accounts: Record<string, string>; steps: { what: string; tx: string; block: number }[] };
 const phrase = readFileSync(need("MNEMONIC_FILE"), "utf8").trim();
 const account = (i: number) => HDNodeWallet.fromPhrase(phrase, undefined, `m/44'/60'/0'/0/${i}`);
-const ENDPOINTS = ["https://ethereum-sepolia-rpc.publicnode.com", "https://sepolia.drpc.org"], NET = `eip155:${s.chain}`, ASSET = `${NET}/perc20:${s.token}`;
-const rpc = new JsonRpcProvider(ENDPOINTS[0]);
+const ENDPOINTS = ["https://sepolia.gateway.tenderly.co", "https://sepolia.drpc.org"], NET = `eip155:${s.chain}`, ASSET = `${NET}/perc20:${s.token}`;
+const rpc = new JsonRpcProvider(ENDPOINTS[1]);
 const step = (what: string) => s.steps.find(x => x.what === what) ?? (() => { throw new Error(`no step "${what}"`); })();
 const timeOf = async (what: string) => Number((await rpc.getBlock(step(what).block))!.timestamp);
 const iso = (t: number) => new Date(t * 1000).toISOString().slice(0, 19) + "Z";

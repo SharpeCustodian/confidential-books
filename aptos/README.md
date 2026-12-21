@@ -60,12 +60,12 @@ On Aptos devnet, where the module is switched on for every asset (on testnet it 
 or `bash test.sh aptos`, from the library's top, which makes new accounts each run. `test/scenario.ts` runs a month in APT: the
 company deposits 2; the customer deposits 1 and pays it 0.12345678 and 0.0777; the company pays the supplier 0.25 and 0.31005,
 withdraws 0.04 to its own public balance and 0.0099 to the supplier's. The company holds 1.59120678. After the month the
-supplier replaces its key and is paid 0.01 under the new one. `test/conformance.ts` writes eleven cases: each account's month,
-the company from the middle of the month, the supplier's first key from its replacement (none of what came after) and through
+supplier replaces its key and is paid 0.01 under the new one. `test/conformance.ts` writes twelve cases: each account's month,
+the company from the middle of the month and narrowed by ledger versions, the supplier's first key from its replacement (none of what came after) and through
 it (stopped there), its new key from the replacement, and four refusals (another account's key, the signing key both ways, a
 recovery phrase).
 
-Run on 21 Dec 2026 on Aptos devnet: the month, then the eleven cases, all passed, with no host contacted beyond the two
+Run on 21 Dec 2026 on Aptos devnet: the month, then the twelve cases, all passed, with no host contacted beyond the two
 endpoints, and every good read also in two halves (11 cuts).
 
 Devnet is wiped from time to time, and its chain id changes with it: the reader accepts any Aptos chain id, and a network where

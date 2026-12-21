@@ -9,7 +9,8 @@ stops what comes next).
 ## The grant
 
 The wallet's **CT descriptor**, as a watch-only wallet exports it: `ct(slip77(<blinding key>),elwpkh(<xpub>/<0;1>/*))` and the
-other forms Elements' descriptors allow. Its public keys find the wallet's addresses, and its blinding key opens the amounts and
+other forms Elements' descriptors allow, with both of the wallet's chains (`/<0;1>/*`: one alone has the same wallet id, and would
+read the wallet without its change). Its public keys find the wallet's addresses, and its blinding key opens the amounts and
 assets of the outputs made out to them. A descriptor with public keys signs nothing. The reader refuses a descriptor with a
 private key in it (an xprv or tprv), a recovery phrase, a bare private key, and a descriptor whose blinding key is a public one,
 which opens nothing.
@@ -33,12 +34,15 @@ What one finds the other must find too: where they differ, they are asked again,
 | fee (when the asset read is L-BTC) | the transaction's fee, which is public, from the first | the same, from the second |
 
 Whom a payment was with is the address the transaction shows in public: for money in, the first input not the wallet's; for
-money out, the first output not the wallet's that is no fee. The tie-out: the movements add up to what the wallet's unspent
+money out, every output not the wallet's that is no fee. A payment to several names them all: what each got is blinded to its own
+recipient, and the wallet's key does not open it, so the amount booked is their sum, and the read says so. An asset the wallet
+issued itself is booked as funded. Both servers are asked for every address of the wallet: each learns which addresses are one
+wallet's. The tie-out: the movements add up to what the wallet's unspent
 outputs hold at the second server. An asset's precision is the asset registry's; one not in the registry is in its own units,
 or in the precision the request's `precision` setting gives.
 
 The wallet's addresses are looked for 20 unused addresses ahead (the gap limit), as wallets do: a payment to an address further
-on is not found, and the read says so. A transaction not yet in a block is left out until it is.
+on is not found, and the read says so; the setting `scan_to` looks through more. A transaction not yet in a block is left out until it is.
 
 ## Use
 

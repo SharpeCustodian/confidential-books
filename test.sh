@@ -83,8 +83,8 @@ t_magicblock() { need MAGICBLOCK_KEYS; cd "$COPY/magicblock" && rm -rf .keys && 
 # Helius's indexer is the protocol's own service: the case names it env:HELIUS_DEVNET, so its host is allowed by name
 t_rings() { need RINGS_KEYS; [ -n "${HELIUS_DEVNET:-}" ] || { echo "SKIPPED: set HELIUS_DEVNET"; exit 77; }; cd "$COPY/rings" && npx tsx test/offline.ts && rm -rf .keys && cp -R "$RINGS_KEYS" .keys && npx tsx test/scenario.ts && cases rings devnet.helius-rpc.com; }
 t_aptos() { cd "$COPY/aptos" && rm -rf .keys && npx tsx test/setup.ts && npx tsx test/scenario.ts && npx tsx test/gaps.ts && cases aptos; }   # new accounts each run: APT is the one asset
-t_liquid() { need LIQUID_KEYS; cd "$COPY/liquid" && rm -rf .keys && cp -R "$LIQUID_KEYS" .keys && npx tsx test/setup.ts && npx tsx test/scenario.ts && cases liquid; }
-t_bubble() { need BUBBLE MNEMONIC_FILE; cp "$COPY/bubble/test/scenario/month-scenario.ts" "$BUBBLE/scripts/" && (cd "$BUBBLE" && MNEMONIC="$(cat "$MNEMONIC_FILE")" SEPOLIA_RPC_URL=https://ethereum-sepolia-rpc.publicnode.com SCENARIO="$OUT/scenario-bubble.json" npx hardhat run scripts/month-scenario.ts --network sepolia) && SCENARIO="$OUT/scenario-bubble.json" cases bubble proxy.testnet.bubble.sodalabs.xyz; }
+t_liquid() { need LIQUID_KEYS; cd "$COPY/liquid" && rm -rf .keys && cp -R "$LIQUID_KEYS" .keys && npx tsx test/setup.ts && npx tsx test/scenario.ts && npx tsx test/several.ts && cases liquid; }
+t_bubble() { need BUBBLE MNEMONIC_FILE; cp "$COPY/bubble/test/scenario/month-scenario.ts" "$BUBBLE/scripts/" && (cd "$BUBBLE" && MNEMONIC="$(cat "$MNEMONIC_FILE")" SEPOLIA_RPC_URL=https://ethereum-sepolia-rpc.publicnode.com SCENARIO="$OUT/scenario-bubble.json" npx hardhat run scripts/month-scenario.ts --network sepolia) && SCENARIO="$OUT/scenario-bubble.json" cases bubble proxy.testnet.bubble.sodalabs.xyz && (cd "$COPY/bubble" && SCENARIO="$OUT/scenario-bubble.json" npx tsx test/gaps.ts "$OUT/conformance-case.json"); }
 t_fairblock() { need MNEMONIC_FILE; cd "$COPY/fairblock" && export SCENARIO="$OUT/fairblock/scenario.json" && mkdir -p -m 700 "$OUT/fairblock" && npx tsx test/scenario.ts && cases fairblock; }
 
 failed=0; summary=""

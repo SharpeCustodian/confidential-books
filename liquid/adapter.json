@@ -12,7 +12,8 @@
   "endpoints": 2,
   "actions": ["read", "check"],
   "settings": {
-    "precision": { "required": false, "meaning": "the asset's precision (its decimals), where Liquid's asset registry does not have it; without either, amounts are in the asset's own units" }
+    "precision": { "required": false, "meaning": "the asset's precision (its decimals), where Liquid's asset registry does not have it; without either, amounts are in the asset's own units" },
+    "scan_to": { "required": false, "meaning": "how many of the wallet's addresses to look through on each chain, where it has used more than 20 unused ones in a row (the gap limit) can find" }
   },
   "requires": { "node": ">=20" },
   "run": ["npx", "--no-install", "tsx", "src/adapter.ts"]

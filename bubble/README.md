@@ -38,7 +38,11 @@ Several movements in one block share its step, which confirms each where it equa
 are opened at the period's first and last blocks. Anonymous tokens (OPRF), which a holder can turn part of its balance into, are
 not followed: the read says so as a problem where the account made any.
 
-The endpoints are two EVM endpoints of the chain; every question goes to both. Bubble's proxy for the chain's environment is the
+The endpoints are two EVM endpoints of the chain; every question goes to both, and both must keep the state of the period's blocks
+(balances are read at them): a public endpoint that keeps an hour or so of state refuses older periods (`period-unavailable`).
+A transfer whose amount is public is stated by the token whether or not it went through (that is encrypted): its amount is taken as
+stated only where the payer itself sent it, and is otherwise the balance step's, or said to be unread. An unshield is the account's
+own only where the account asked for it. Bubble's proxy for the chain's environment is the
 network's own service (`proxy.bubble.sodalabs.xyz` for the main networks, `proxy.testnet.bubble.sodalabs.xyz` for Sepolia; the
 setting `proxy` names another).
 
@@ -46,7 +50,7 @@ setting `proxy` names another).
 
     npm ci
     npx tsx ../core/cbooks.ts read --grant grant.json --material reader.key --month 2026-12 \
-      --endpoint https://ethereum-rpc.publicnode.com --endpoint https://eth.drpc.org --out books/
+      --endpoint <an Ethereum endpoint that keeps old state> --endpoint <another> --out books/
 
 ## Test
 

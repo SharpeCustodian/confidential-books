@@ -60,6 +60,10 @@ const cases = [
     { name: "the supplier's new key, from the replacement", request: request("supplier-new", "supplier", supplierNew,
         timeOf("the supplier replaces its key"), timeOf("the company pays the supplier 0.01 under its new key") + 1),
         expect: { movements: [["received", "0.01000000"]], closing: "0.57005000" } },
+    // narrowed by ledger versions (positions): the opening and the closing are at those edges, as the movements are
+    { name: "the company's month narrowed by ledger versions to the middle of it", request: { ...request("company-positions", "company", dkOf.company),
+        positions: { first: step("the customer pays the company 0.12345678").version, last: step("the company pays the supplier 0.25").version } },
+        expect: { movements: [["received", "0.12345678"], ["received", "0.07770000"], ["paid", "-0.25000000"]], closing: "1.95115678" } },
     { name: "the supplier's decryption key under the company's name", request: request("supplier-as-company", "company", dkOf.supplier), expect: { error: "material-refused" } },
     { name: "the company's signing key, which can spend", request: request("signing-key", "company", signingKey), expect: { error: "material-refused" } },
     { name: "the company's signing key as Aptos writes it, which can spend", request: request("signing-key-aip80", "company", signingKeyAip80), expect: { error: "material-refused" } },

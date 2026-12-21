@@ -21,7 +21,7 @@ import { checkReads, units, type Movement, type Read } from "../../core/spec.js"
 // Fairblock's own WASM, from its SDK (@fairblock/stabletrust, pinned): it opens a ciphertext, and reads the amount a transfer's
 // proof encrypts to each side
 const PKG = new URL("../node_modules/@fairblock/stabletrust/pkg/", import.meta.url).pathname;
-const wasm = await import(PKG + "confidential_transfer_proof_generation.js") as { initSync(o: { module: Buffer }): void; decrypt_ciphertext(c: string, k: string): string; decode_transfer_proof(p: string, side: number): string };
+const wasm = await import(PKG + "confidential_transfer_proof_generation.js") as { initSync(o: { module: Buffer }): void; decrypt_ciphertext(c: string, k: string): string; decode_transfer_proof(p: string, side: number): string; encrypt_amount(n: bigint, publicKey: string): string };
 wasm.initSync({ module: readFileSync(PKG + "confidential_transfer_proof_generation_bg.wasm") });
 
 /** Fairblock's contract on each chain (its SDK, constants.js). */
@@ -30,7 +30,9 @@ const CONTRACTS: Record<number, string> = {
     84532: "0xb6cdAE7ccfEE03e351694c63436D5c5c073aEF84", 11155111: "0x5A061604A1d94f4fa9939544707f6B200d6bB5cf", 421614: "0x147C6D8cA1a4784Ed76d98b0E3CcA41C38a49A5f",
 };
 const MIRROR = new Interface([
+    "event CreateAccountRequested(address indexed ownerAddr, uint256 indexed txId, bytes elgamalPubkey)",
     "event CreateAccountProcessed(address indexed ownerAddr, uint256 indexed txId, bool ok, uint8 code, bytes elgamalPubkey)",
+    "event ApplyPendingRequested(address indexed ownerAddr, uint256 indexed txId)",
     "event DepositRequested(address indexed ownerAddr, uint256 indexed txId, address indexed token, uint256 plainAmount, bytes availableC1, bytes availableC2)",
     "event DepositProcessed(address indexed ownerAddr, uint256 indexed txId, bool ok, uint8 code, address token, bytes newAvailC1, bytes newAvailC2, uint64 pendingCreditCounter)",
     "event TransferRequested(address indexed sender, address indexed recipient, uint256 indexed txId, address token, bytes proof, bytes senderPubkey, bytes recipientPubkey, bytes senderCurrC1, bytes senderCurrC2, bool offchainZKP)",
@@ -43,13 +45,15 @@ const MIRROR = new Interface([
     "function getPending(address,address) view returns (bytes c1, bytes c2)",
 ]);
 const DECIMALS = 2;   // the contract keeps every amount in hundredths of the token
+/** What Fairblock's own software opens: a discrete log of 32 bits, in hundredths. */
+const MOST = "42,949,672.95";
 const host = (url: string) => { try { return new URL(url).host; } catch { return "the endpoint"; } };
 
 /** A ciphertext (two points, or the 64 bytes together in base64) opened with the key: null where it does not open. */
 function opened(key: string, c: string | [string, string]): bigint | null {
     const b64 = typeof c === "string" ? c : Buffer.concat([Buffer.from(c[0].slice(2), "hex"), Buffer.from(c[1].slice(2), "hex")]).toString("base64");
     if (typeof c !== "string" && c[0] === "0x" && c[1] === "0x") return 0n;     // never set: nothing held
-    try { return BigInt((JSON.parse(wasm.decrypt_ciphertext(b64, key)) as { decrypted_amount: number }).decrypted_amount); } catch { return null; }
+    try { return BigInt((JSON.parse(wasm.decrypt_ciphertext(b64, key)) as { decrypted_amount: number }).decrypted_amount); } catch { return null; }   // the key is checked first: a value that does not open is above what the software opens
 }
 /** The amount a transfer's proof encrypts to one side (0 the sender, 1 the recipient), opened with that side's key. */
 function transferAmount(key: string, proof: string, side: 0 | 1): bigint | null {
@@ -74,6 +78,11 @@ function setup(req: ReadRequest) {
     if (/^[a-z]+(\s+[a-z]+){11,23}$/.test(text)) throw new AdapterError("material-refused", "the material is a recovery phrase, which can spend: give the account's homomorphic key");
     const bytes = /^[A-Za-z0-9+/]{86}==$/.test(text) ? Buffer.from(text, "base64") : null;
     if (!bytes || bytes.length !== 64) throw new AdapterError("material-refused", "the material is not a homomorphic key: 64 bytes (its public key and its secret), in base64");
+    // the secret held to the public half, with Fairblock's own software: an amount encrypted to the one must open with the other
+    try {
+        const c = (JSON.parse(wasm.encrypt_amount(4242n, bytes.subarray(0, 32).toString("base64"))) as { ciphertext: string }).ciphertext;
+        if (opened(text, c) !== 4242n) throw new Error();
+    } catch { throw new AdapterError("material-refused", "the material is not a homomorphic key: its secret does not open what is encrypted to its public key"); }
     return { g, chainId, account: getAddress(accountRaw), contract, token, key: text, publicKey: "0x" + bytes.subarray(0, 32).toString("hex") };
 }
 type Setup = ReturnType<typeof setup>;
@@ -106,7 +115,7 @@ async function read(req: ReadRequest) {
         return c ? opened(s.key, [c[0], c[1]]) : 0n;
     };
     const [avail0, pend0] = await Promise.all([stateAt("getAvailable"), stateAt("getPending")]);
-    if (avail0 === null || pend0 === null) throw new AdapterError("material-refused", "the account's balance before the period does not open with the material");
+    if (avail0 === null || pend0 === null) throw new AdapterError("period-unavailable", `the account's balance before the period does not open: it is above what Fairblock's own software opens (${MOST}), and the period cannot be read from it`);
 
     // every event of the contract in the period that names the account, first (as owner or sender) or second (as recipient)
     const own = topicOf(s.account), of = (topics: (string | null)[], from = span.first, to = span.last) => logsIn((fromBlock, toBlock) => a.getLogs({ address: s.contract, topics, fromBlock, toBlock }), from, to);
@@ -117,11 +126,15 @@ async function read(req: ReadRequest) {
     const asker = (e: { args: Record<string, unknown> }) => getAddress(String(e.args.sender ?? e.args.ownerAddr));
     const keyOf = (kind: string, e: { args: Record<string, unknown> }) => `${kind}:${asker(e)}:${e.args.txId}`;
     const requested = new Map(parsed.filter(x => x.e.name.endsWith("Requested")).map(x => [keyOf(x.e.name.replace("Requested", ""), x.e), x]));
-    // a request made before the period and carried out in it: found by its id, in the day before the period
+    // a request made before the period and carried out in it: found by who asked and its id, in the week before the period
+    const blockTime = async (n: number) => Date.parse(await a.timeOf(n)) / 1000, sample = Math.max(0, span.first - 10_000);
+    const perSecond = (span.first - sample) / Math.max(1, (await blockTime(span.first)) - (await blockTime(sample)));
+    const weekBack = Math.max(0, span.first - Math.ceil(perSecond * 7 * 86_400));
     for (const { e } of parsed.filter(x => (x.e.name === "DepositProcessed" || x.e.name === "TransferProcessed") && !requested.has(keyOf(x.e.name.replace("Processed", ""), x.e)))) {
         const kind = e.name.replace("Processed", ""), event = MIRROR.getEvent(`${kind}Requested`)!, id = "0x" + BigInt(e.args.txId).toString(16).padStart(64, "0");
         const where = kind === "Transfer" ? [event.topicHash, topicOf(asker(e)), null, id] : [event.topicHash, topicOf(asker(e)), id];
-        const found = (await of(where, Math.max(0, span.first - 43_200), span.first - 1)).map(l => ({ l, e: parse(l) })).find(x => x.e);
+        let found: { l: Log; e: ReturnType<typeof parse> } | undefined;
+        for (let to = span.first - 1; !found && to >= weekBack; to -= 50_000) found = (await of(where, Math.max(weekBack, to - 49_999), to)).map(l => ({ l, e: parse(l) })).find(x => x.e);
         if (found) requested.set(keyOf(kind, e), found as never);
     }
 
@@ -136,6 +149,7 @@ async function read(req: ReadRequest) {
         const token = kind === "ApplyPending" ? null : getAddress(e.args.token);
         if (token && token !== s.token) continue;
         const read = (what: string, amount: bigint, how: string): Read => ({ what, how, amount: u(amount), source: a.host });
+        const unasked = ask ? undefined : "its request was not found in the week before the period: the amount is the step in the balance alone";
         const follows = (which: string, now: bigint | null, expected: bigint) => {
             if (now !== null && now !== expected && !inside) problems.push(`COULD NOT CONFIRM: in block ${block} the account's ${which} balance is ${u(now)}, and the movements before it make ${u(expected)}: one between them is not among the contract's events the endpoint gave`);
         };
@@ -143,18 +157,15 @@ async function read(req: ReadRequest) {
             if (!inside) return;
             movements.push({ version: "movement/2", network: `eip155:${s.chainId}`, rail: "fairblock", family: "decrypt", account: s.g.account!, asset: s.g.assets![0], time_utc: time,
                 block: String(block), transaction: l.transactionHash, movement, visibility, party, amount: u(amount ?? 0n), balance_after: u(avail + pend), matched: "-", grant: s.g.id,
-                reads: amount === null ? [] : reads, checks: amount === null ? "COULD NOT READ: the amount does not open with the material" : checkReads(reads) });
+                reads: amount === null ? [] : reads, checks: amount === null ? `COULD NOT READ: the amount does not open: it is above what Fairblock's own software opens (${MOST})` : checkReads(reads, unasked) });
             first = Math.min(first ?? block, block); last = Math.max(last ?? 0, block);
         };
-        if (inside && req.fees && ask) {
-            const r = await a.receipt(ask.l.transactionHash);
-            if (getAddress(r.from) === s.account) fees.push({ time_utc: await a.timeOf(ask.l.blockNumber), transaction: ask.l.transactionHash, asset: `eip155:${s.chainId}/slip44:60`, amount: units(r.fee, 18) });
-        }
         if (kind === "Deposit") {
-            const amount = BigInt(ask?.e.args.plainAmount ?? 0n), before = avail, now = opened(s.key, [e.args.newAvailC1, e.args.newAvailC2]);
-            follows("available", now, before + amount);
-            avail = now ?? before + amount;
-            push("public to private", "", amount, [read("the deposit, which is public", amount, "the request's event"), ...(now !== null ? [read("what it added to the available balance", now - before, "the account's encrypted balance after it, opened with its key")] : [])], "public");
+            const before = avail, now = opened(s.key, [e.args.newAvailC1, e.args.newAvailC2]), stated = ask ? BigInt(ask.e.args.plainAmount) : null;
+            const amount = stated ?? (now === null ? null : now - before);
+            if (amount !== null) follows("available", now, before + amount);
+            avail = now ?? before + (amount ?? 0n);
+            push("public to private", "", amount, [...(stated !== null ? [read("the deposit, which is public", stated, "the request's event")] : []), ...(now !== null ? [read("what it added to the available balance", now - before, "the account's encrypted balance after it, opened with its key")] : [])], "public");
         } else if (kind === "Withdraw") {
             const amount = BigInt(e.args.plainAmount), before = avail, now = opened(s.key, [e.args.newAvailC1, e.args.newAvailC2]);
             follows("available", now, before - amount);
@@ -163,16 +174,18 @@ async function read(req: ReadRequest) {
         } else if (kind === "Transfer") {
             const from = getAddress(e.args.sender), to = getAddress(e.args.recipient), proof = ask?.e.args.proof as string | undefined;
             if (from === s.account) {
-                const amount = proof ? transferAmount(s.key, proof, 0) : null, before = avail, now = opened(s.key, [e.args.senderNewAvailC1, e.args.senderNewAvailC2]);
+                const before = avail, now = opened(s.key, [e.args.senderNewAvailC1, e.args.senderNewAvailC2]);
+                const amount = proof ? transferAmount(s.key, proof, 0) : now === null ? null : before - now;
                 if (amount !== null) follows("available", now, before - amount);
                 avail = now ?? (amount === null ? before : before - amount);
-                if (to !== s.account) push("paid", to, amount === null ? null : -amount, [read("the transfer, opened from what its proof encrypts to the sender", -(amount ?? 0n), "the request's proof, opened with the account's key"), ...(now !== null ? [read("what it took from the available balance", now - before, "the account's encrypted balance after it, opened with its key")] : [])], "private");
+                if (to !== s.account) push("paid", to, amount === null ? null : -amount, [...(proof ? [read("the transfer, opened from what its proof encrypts to the sender", -(amount ?? 0n), "the request's proof, opened with the account's key")] : []), ...(now !== null ? [read("what it took from the available balance", now - before, "the account's encrypted balance after it, opened with its key")] : [])], "private");
             }
             if (to === s.account) {
-                const amount = proof ? transferAmount(s.key, proof, 1) : null, before = pend, now = opened(s.key, [e.args.recipientNewPendingC1, e.args.recipientNewPendingC2]);
+                const before = pend, now = opened(s.key, [e.args.recipientNewPendingC1, e.args.recipientNewPendingC2]);
+                const amount = proof ? transferAmount(s.key, proof, 1) : now === null ? null : now - before;
                 if (amount !== null) follows("pending", now, before + amount);
                 pend = now ?? (amount === null ? before : before + amount);
-                if (from !== s.account) push("received", from, amount, [read("the transfer, opened from what its proof encrypts to the recipient", amount ?? 0n, "the request's proof, opened with the account's key"), ...(now !== null ? [read("what it added to the pending balance", now - before, "the account's encrypted pending balance after it, opened with its key")] : [])], "private");
+                if (from !== s.account) push("received", from, amount, [...(proof ? [read("the transfer, opened from what its proof encrypts to the recipient", amount ?? 0n, "the request's proof, opened with the account's key")] : []), ...(now !== null ? [read("what it added to the pending balance", now - before, "the account's encrypted pending balance after it, opened with its key")] : [])], "private");
             }
         } else if (kind === "ApplyPending") {
             const i = (e.args.tokens as string[]).findIndex(t => getAddress(t) === s.token);
@@ -183,11 +196,20 @@ async function read(req: ReadRequest) {
         }
     }
     opening ??= avail + pend; closing ??= avail + pend;
+    // the fees: of every request of the account's own in the period (an account opened, a deposit, a transfer, a withdrawal, the pending
+    // balance moved, whether or not it went through), the gas and what was sent with it, Fairblock's own fee
+    if (req.fees) for (const { l, e } of parsed.filter(x => x.e.name.endsWith("Requested") && asker(x.e) === s.account)) {
+        const r = await a.receipt(l.transactionHash);
+        if (getAddress(r.from) !== s.account || fees.some(f => f.transaction === l.transactionHash)) continue;
+        const value = BigInt((await a.send<{ value: string } | null>("eth_getTransactionByHash", [l.transactionHash]))?.value ?? 0);
+        fees.push({ time_utc: await a.timeOf(l.blockNumber), transaction: l.transactionHash, asset: `eip155:${s.chainId}/slip44:60`, amount: units(r.fee + value, 18) });
+    }
+    if (req.fees) notes.push("the fees are those of the account's requests that reached the contract; a transaction of the account's that failed before it asked anything is not among them");
 
     // the tie-out: the opening and the period's movements add up to the account's balance on the contract at the period's last block,
     // available and pending, opened with the key
     const [endA, endP] = await Promise.all([stateAt("getAvailable", span.last), stateAt("getPending", span.last)]);
-    if (endA === null || endP === null) problems.push(`COULD NOT READ: the account's balance on the contract at block ${span.last} does not open with the material`);
+    if (endA === null || endP === null) problems.push(`COULD NOT READ: the account's balance on the contract at block ${span.last} does not open: it is above what Fairblock's own software opens (${MOST})`);
     else if (endA + endP !== avail + pend) problems.push(`NOT SEEN IN THE BALANCE: the account's movements add up to ${u(avail + pend)}, and its balance on the contract at block ${span.last} holds ${u(endA + endP)} (${u(endA)} available, ${u(endP)} pending)`);
     notes.push(`amounts are in the contract's own scale, hundredths of the token; each operation is booked in the block where Fairblock's network carried it out`);
     const balances: Balance[] = [{ account: s.g.account!, asset: s.g.assets![0], opening: u(opening), closing: u(closing) }];

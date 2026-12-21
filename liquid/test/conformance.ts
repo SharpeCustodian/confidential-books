@@ -49,6 +49,8 @@ const tprv = "tprv8ZgxMBicQKsPd" + Array.from(crypto.getRandomValues(new Uint8Ar
 const spending = material("a-descriptor-with-a-private-key", company.replace(/\]tpub[1-9A-HJ-NP-Za-km-z]+/, `]${tprv}`).replace(/#[a-z0-9]{8}$/, ""));
 const publicBlinding = material("a-descriptor-with-a-public-blinding-key", company.replace(/^ct\(slip77\([0-9a-f]{64}\)/, "ct(02" + "a1".repeat(32)).replace(/#[a-z0-9]{8}$/, ""));
 const phrase = material("a-recovery-phrase", "abandon ".repeat(11) + "about");
+// the receiving chain alone: the same wallet id as the whole wallet (ELIP-152), without its change addresses
+const receivingOnly = material("the-receiving-chain-alone", company.replace("/<0;1>/*", "/0/*").replace(/#[a-z0-9]{8}$/, ""));
 
 const first = await timeOf("the customer pays the company 1,234.56"), last = await timeOf("the company pays the supplier 99.99");
 function request(name: string, account: string, mat: { file: string; fingerprint: string }, asset = m.asset, from = first - 1, until = last + 1) {
@@ -83,6 +85,7 @@ const cases = [
     { name: "a descriptor with a private key in it, which can spend", request: request("private-key", "company", spending), expect: { error: "material-refused" } },
     { name: "a descriptor whose blinding key is public, which opens nothing", request: request("public-blinding", "company", publicBlinding), expect: { error: "material-refused" } },
     { name: "a recovery phrase, which can spend", request: request("phrase", "company", phrase), expect: { error: "material-refused" } },
+    { name: "the receiving chain alone, which has the wallet's id and not its change", request: request("receiving-only", "company", receivingOnly), expect: { error: "material-refused" } },
 ];
 const out = join(OUT, "conformance-case.json");
 writeFileSync(out, JSON.stringify({ version: "conformance-case/0", adapter: "liquid", cases }, null, 2) + "\n");

@@ -166,8 +166,9 @@ async function read(req: ReadRequest) {
         const indexed = listed.filter(a => a.transaction_version === version).map(a => a.event_index);
         for (const { i, e } of events) if (!indexed.includes(i)) problems.push(`COULD NOT CONFIRM: ${hosts.indexer} does not list event ${i} of version ${version}, which ${hosts.node} has`);
         const seconds = Math.floor(Number(t.timestamp) / 1e6), at = seconds * 1000, time = isoSecond(seconds), inside = at >= from && at < until && version >= lo && version <= hi;
-        if (opening === undefined && at >= from) { opening = avail + pend; blind = !keyOk; }
-        if (closing === undefined && at >= until) closing = avail + pend;
+        // the period's edges, where positions narrow it as well: its opening before the first version in it, its closing before the first after it
+        if (opening === undefined && at >= from && version >= lo) { opening = avail + pend; blind = !keyOk; }
+        if (closing === undefined && (at >= until || version > hi)) closing = avail + pend;
 
         for (const { e } of events) {
             const d = e.data as Record<string, unknown>, k = kind(e)!;
