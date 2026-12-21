@@ -59,7 +59,7 @@ in, so that they can be read, checked and booked in the same way.
 | `canton:<synchronizer>`, `…/cip56:<admin>/<id>` | a Canton synchronizer (the first 32 characters of its fingerprint, after its `::`), and a CIP-56 instrument on it; parties percent-encoded (`::` is `%3A%3A`) | a Canton CAIP namespace |
 | `erc7984:<contract>` | an ERC-7984 confidential token as a CAIP-19 asset (`eip155:<chain>/erc7984:<contract>`) | a registered asset namespace |
 | `eerc:<contract>`, `eerc:<contract>/<ERC-20>` | an eERC confidential token as a CAIP-19 asset: a standalone eERC, or one ERC-20 of a converter (which wraps several) | a registered asset namespace |
-| `perc20:<contract>` | a COTI private token (PrivateERC20) as a CAIP-19 asset: its interface is not ERC-20's (a balance is a ciphertext) | a registered asset namespace |
+| `perc20:<contract>` | a private token of COTI's or of Soda Labs' Bubble (PrivateERC20) as a CAIP-19 asset: its interface is not ERC-20's (a balance is a ciphertext, or a handle to one) | a registered asset namespace |
 | `railgun:<chain id>`, `railgun:<chain id>:<0zk address>`, `…/erc20:<token>` | Railgun's private accounts on an EVM chain (not EVM addresses), and an ERC-20 held in its pool | a Railgun CAIP namespace |
 | `…/hinkal:<pool>/<ERC-20>` | an ERC-20 held in Hinkal's pool (its accounts are EVM addresses, so the pool marks the private balance apart from the public one) | a registered asset namespace |
 | `ctoken:<contract>` | a Stellar confidential token contract (OpenZeppelin's) as a CAIP-19 asset (`stellar:<network>/ctoken:<contract>`) | a registered asset namespace |

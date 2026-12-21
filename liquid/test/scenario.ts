@@ -51,6 +51,7 @@ const lbtcBefore = await (async () => { const { wollet } = wallet("company"); aw
 {
     const { signer, wollet } = wallet("company");
     const receiver = await fresh("company");
+    await sync(wollet);
     const pset = network.txBuilder().issueAsset(of(100_000), receiver, 0n, null, null).finish(wollet);
     asset = wollet.psetDetails(pset).inputsIssuances().find(i => i.isIssuance())!.asset()!.toString();
     const tx = wollet.finalize(signer.sign(pset)).extractTx();

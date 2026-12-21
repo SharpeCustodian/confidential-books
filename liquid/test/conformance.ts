@@ -9,13 +9,14 @@
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { EsploraClient } from "lwk_node";
 import { network, wallet } from "./setup.js";
 
 const OUT = process.env.OUT ?? (() => { throw new Error("set OUT to a scratch folder"); })();
 const m = JSON.parse(readFileSync(".keys/month.json", "utf8")) as { asset: string; lbtcBefore: string; steps: { what: string; txid: string; height: number; fee: string; to?: string }[] };
 const NET = "bip122:a771da8e52ee6ad581ed1e9a99825e5b", ENDPOINTS = ["https://blockstream.info/liquidtestnet/api", "https://liquid.network/liquidtestnet/api"];
 const LBTC = network.policyAsset().toString();
-const get = async (path: string) => { const r = await fetch(`${ENDPOINTS[0]}${path}`); if (!r.ok) throw new Error(`${path}: ${r.status}`); return r.text(); };
+const get = async (path: string) => { const r = await fetch(`${ENDPOINTS[1]}${path}`); if (!r.ok) throw new Error(`${path}: ${r.status}`); return r.text(); };
 const step = (what: string) => m.steps.find(s => s.what === what) ?? (() => { throw new Error(`no step "${what}"`); })();
 /** The time of a step's block, as the block has it. */
 async function timeOf(what: string): Promise<number> {
@@ -25,7 +26,7 @@ async function timeOf(what: string): Promise<number> {
 /** Whom a payment in came from: the address its first input spent. That it is the payer's own is checked against the payer's wallet. */
 async function payer(what: string, who: string): Promise<string> {
     const tx = JSON.parse(await get(`/tx/${step(what).txid}`)) as { vin: { prevout: { scriptpubkey: string; scriptpubkey_address: string } }[] };
-    const { wollet } = wallet(who), u = await network.defaultEsploraClient().fullScan(wollet);
+    const { wollet } = wallet(who), u = await new EsploraClient(network, ENDPOINTS[1], false, 2, false).fullScan(wollet);
     if (u) wollet.applyUpdate(u);
     const own = new Set(wollet.txos().map(o => o.scriptPubkey().toString()));
     if (!own.has(tx.vin[0].prevout.scriptpubkey)) throw new Error(`the first input of "${what}" is not the ${who}'s`);

@@ -98,6 +98,7 @@ other key.
 | `fhenix-token-observer` | decrypt | asset | forward | from when the token named it, and what the token grants of the past | the observer's own permit | Fhenix ERC20Confidential tokens |
 | `coti-aes-key` | decrypt | account | none | yes | the account's AES key | COTI |
 | `coti-encryption-address` | decrypt | account | forward | from when the account named the reader | the reader's own AES key | COTI |
+| `bubble-view-permission` | decrypt | account | network | yes | the reader's own key, which signs its requests and holds nothing of the account's; the account's view permission on Bubble's access list lets it read | Ethereum, Arbitrum, Polygon, Celo, Avalanche (Soda Labs' Bubble private tokens) |
 | `stellar-confidential-viewing-key` | decrypt | account | none | yes | the account's viewing key | Stellar (OpenZeppelin confidential tokens) |
 | `stellar-confidential-auditor-key` | decrypt | asset | forward | from when it was the registry's key for the auditor id | the auditor's key; reads every account bound to its id | Stellar (OpenZeppelin confidential tokens) |
 | `aleo-view-key` | view | account | none | yes | the account's view key | Aleo |

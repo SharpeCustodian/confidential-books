@@ -48,6 +48,11 @@ on is not found, and the read says so. A transaction not yet in a block is left 
 
 With `--fees`, the L-BTC fees of the transactions the wallet paid alone are listed beside its books.
 
+Blockstream's public Esplora caps each asking address (3,600 requests an hour, fewer in a burst; more with a key from
+dashboard.blockstream.info, which goes in a header this reader cannot send). The reader asks one question at a time and asks again,
+for up to two minutes, where a server says it is asked too much; a wallet with a long history read often is better read from
+servers of one's own.
+
 ## Test
 
 On Liquid testnet:

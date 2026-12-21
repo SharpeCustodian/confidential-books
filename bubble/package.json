@@ -1,0 +1,20 @@
+{
+  "name": "confidential-books-bubble",
+  "description": "Books for Soda Labs' Bubble private tokens: a cbooks adapter that reads an account's private balance as the reader it gave view permission on Bubble's access list",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "ethereumjs-util": "7.1.5",
+    "ethers": "6.16.0",
+    "soda-bubble-sdk": "0.0.13"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3"
+  }
+}

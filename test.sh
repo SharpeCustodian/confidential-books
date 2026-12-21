@@ -18,9 +18,10 @@
 #   COTI_ARTIFACTS, STEALTH_OUT, OZ and CFG, MAGICBLOCK_KEYS                   coti, inco, stellar, magicblock
 #   RINGS_KEYS, HELIUS_DEVNET  the test accounts' .keys (the company with devnet SOL); a Helius devnet RPC with its key   rings
 #   LIQUID_KEYS       the test wallets' .keys (the company with test L-BTC)                                              liquid
+#   BUBBLE            Soda Labs' example project, made ready by bubble/test/scenario/prepare.sh; MNEMONIC_FILE (Sepolia ETH) bubble
 set -uo pipefail
 {   # read whole before any of it runs: bash reads a script as it goes, and this one may be edited meanwhile
-LOCAL="core access stealth zama eerc fhenix railgun aztec canton tempo aleo solana" PUBLIC="inco coti stellar magicblock hinkal rings aptos liquid"
+LOCAL="core access stealth zama eerc fhenix railgun aztec canton tempo aleo solana" PUBLIC="inco coti stellar magicblock hinkal rings aptos liquid bubble"
 WORK="${WORK:-$(mktemp -d "${TMPDIR:-/tmp}/cbooks-test.XXXXXX")}"; mkdir -p "$WORK"
 COPY="$WORK/copy-$$"; mkdir -p "$COPY"
 cp -Rc "$(cd "$(dirname "$0")" && pwd)/." "$COPY" 2>/dev/null || cp -R "$(cd "$(dirname "$0")" && pwd)/." "$COPY"     # copy-on-write where the disk can
@@ -80,8 +81,9 @@ t_magicblock() { need MAGICBLOCK_KEYS; cd "$COPY/magicblock" && rm -rf .keys && 
 
 # Helius's indexer is the protocol's own service: the case names it env:HELIUS_DEVNET, so its host is allowed by name
 t_rings() { need RINGS_KEYS; [ -n "${HELIUS_DEVNET:-}" ] || { echo "SKIPPED: set HELIUS_DEVNET"; exit 77; }; cd "$COPY/rings" && npx tsx test/offline.ts && rm -rf .keys && cp -R "$RINGS_KEYS" .keys && npx tsx test/scenario.ts && cases rings devnet.helius-rpc.com; }
-t_aptos() { cd "$COPY/aptos" && rm -rf .keys && npx tsx test/setup.ts && npx tsx test/scenario.ts && cases aptos; }   # new accounts each run: APT is the one asset
+t_aptos() { cd "$COPY/aptos" && rm -rf .keys && npx tsx test/setup.ts && npx tsx test/scenario.ts && npx tsx test/gaps.ts && cases aptos; }   # new accounts each run: APT is the one asset
 t_liquid() { need LIQUID_KEYS; cd "$COPY/liquid" && rm -rf .keys && cp -R "$LIQUID_KEYS" .keys && npx tsx test/setup.ts && npx tsx test/scenario.ts && cases liquid; }
+t_bubble() { need BUBBLE MNEMONIC_FILE; cp "$COPY/bubble/test/scenario/month-scenario.ts" "$BUBBLE/scripts/" && (cd "$BUBBLE" && MNEMONIC="$(cat "$MNEMONIC_FILE")" SEPOLIA_RPC_URL=https://ethereum-sepolia-rpc.publicnode.com SCENARIO="$OUT/scenario-bubble.json" npx hardhat run scripts/month-scenario.ts --network sepolia) && SCENARIO="$OUT/scenario-bubble.json" cases bubble proxy.testnet.bubble.sodalabs.xyz; }
 
 failed=0; summary=""
 for t in ${@:-$LOCAL}; do

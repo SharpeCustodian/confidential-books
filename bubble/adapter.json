@@ -1,0 +1,19 @@
+{
+  "version": "read-adapter/0",
+  "name": "bubble",
+  "release": "0.1.0",
+  "family": "decrypt",
+  "methods": {
+    "bubble-view-permission": { "scope": "account", "revocable": "network", "material": true, "fees": false }
+  },
+  "networks": ["eip155:1", "eip155:42161", "eip155:137", "eip155:42220", "eip155:43114", "eip155:11155111"],
+  "history": "full",
+  "positions": "block",
+  "endpoints": 2,
+  "actions": ["read", "check"],
+  "settings": {
+    "proxy": { "required": false, "meaning": "Bubble's HTTP proxy for the chain's environment; https://proxy.bubble.sodalabs.xyz for its main networks and https://proxy.testnet.bubble.sodalabs.xyz for Sepolia, by default" }
+  },
+  "requires": { "node": ">=20" },
+  "run": ["npx", "--no-install", "tsx", "src/adapter.ts"]
+}

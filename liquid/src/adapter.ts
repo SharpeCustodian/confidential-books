@@ -19,6 +19,9 @@ const NETWORKS: Record<string, { network: () => Network; name: string }> = {
     "bip122:a771da8e52ee6ad581ed1e9a99825e5b": { network: () => Network.testnet(), name: "Liquid testnet" },
 };
 const host = (url: string) => { try { return new URL(url).host; } catch { return "the endpoint"; } };
+/** Esplora servers cap how often they are asked (Blockstream's: 3,600 an hour for each address that asks, and less in a burst): one
+    that says so is asked again after longer and longer, up to two minutes. */
+const WAITS = [2, 4, 8, 16, 30, 60];
 
 /** An Esplora question, asked again while the server says it is asked too much; an error names the server by its host alone. */
 async function esplora(url: string, path: string): Promise<string> {
@@ -28,7 +31,7 @@ async function esplora(url: string, path: string): Promise<string> {
             const text = await r.text();
             if (!r.ok) throw Object.assign(new Error(`status ${r.status}: ${text.slice(0, 120)}`), { retryAfter: r.headers.get("retry-after") });
             return text;
-        });
+        }, WAITS);
     } catch (e) { throw new AdapterError("endpoint-failed", `${host(url)} did not answer ${path.split("/")[1]}: ${withoutPaths(reason(e))}`); }
 }
 
@@ -66,6 +69,8 @@ function setup(req: ReadRequest) {
 }
 type Setup = ReturnType<typeof setup>;
 
+/** An output's place, as one word (the kit's own outpoint does not print as one). */
+const key = (o: { txid(): { toString(): string }; vout(): number }) => `${o.txid().toString()}:${o.vout()}`;
 /** What one transaction did to the wallet, as one server's history and the blinding key open it. */
 interface Seen { txid: string; height: number; time: number; net: bigint; fee: bigint; ours: "all" | "some" | "none"; explicit: boolean; spent: string[] }
 
@@ -73,14 +78,14 @@ interface Seen { txid: string; height: number; time: number; net: bigint; fee: b
     hold, the server's tip, and how many of the wallet's transactions are not in a block yet. */
 async function scan(s: Setup, url: string) {
     const wollet = new Wollet(s.network, s.descriptor);
-    const client = new EsploraClientBuilder(s.network, url.replace(/\/+$/, "")).timeout(30).concurrency(2).build();
+    const client = new EsploraClientBuilder(s.network, url.replace(/\/+$/, "")).timeout(30).concurrency(1).build();
     try {
-        const update = await patiently(() => client.fullScan(wollet));
+        const update = await patiently(() => client.fullScan(wollet), WAITS);
         if (update) wollet.applyUpdate(update);
     } catch (e) { throw new AdapterError("endpoint-failed", `${host(url)} did not give the wallet's history: ${withoutPaths(reason(e))}`); }
     const seen = new Map<string, Seen>();
     let waiting = 0;
-    const of = (o: { get(): { unblinded(): { asset(): { toString(): string }; value(): bigint; isExplicit(): boolean }; outpoint(): { toString(): string } } | undefined }) => o.get();
+    const of = (o: { get(): { unblinded(): { asset(): { toString(): string }; value(): bigint; isExplicit(): boolean }; outpoint(): { txid(): { toString(): string }; vout(): number } } | undefined }) => o.get();
     for (const t of wollet.transactions() as WalletTx[]) {
         const height = t.height(), time = t.timestamp();
         if (height === undefined || time === undefined) { waiting++; continue; }
@@ -92,12 +97,12 @@ async function scan(s: Setup, url: string) {
             txid: t.txid().toString(), height, time, net: sum(outs) - sum(ins), fee: t.fee(),
             ours: ownInputs === 0 ? "none" : ownInputs === ins.length ? "all" : "some",
             explicit: [...mine(ins), ...mine(outs)].some(x => x.unblinded().isExplicit()),
-            spent: ins.filter(Boolean).map(x => x!.outpoint().toString()),
+            spent: ins.filter(Boolean).map(x => key(x!.outpoint())),
         });
     }
     // what the wallet holds of the asset now, in blocks: its outputs in blocks that no transaction in a block has spent
     const spent = new Set([...seen.values()].flatMap(x => x.spent));
-    const unspent = wollet.txos().filter(o => o.height() !== undefined && !spent.has(o.outpoint().toString()) && o.unblinded().asset().toString() === s.assetId)
+    const unspent = wollet.txos().filter(o => o.height() !== undefined && !spent.has(key(o.outpoint())) && o.unblinded().asset().toString() === s.assetId)
         .reduce((n, o) => n + o.unblinded().value(), 0n);
     const own = new Set(wollet.txos().map(o => o.scriptPubkey().toString()));
     return { seen, unspent, own, tip: wollet.tip().height(), waiting };
