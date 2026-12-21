@@ -80,8 +80,15 @@ async function verified(s: Setup): Promise<{ registered: boolean; current: boole
 const NOT_ITS_KEY = "the material is not a key the account has had on the network for this asset: it is another account's";
 
 interface Activity { transaction_version: number; event_index: number; event_type: string }
+
+/** Where the fullnode says the account has no confidential balance, the indexer must list nothing of it either: a fullnode that is
+    behind says so of an account with a history. */
+async function nothingListed(s: Setup) {
+    const listed = await activity(s);
+    if (listed.length) throw new AdapterError("endpoint-failed", `${host(s.node)} says the account has no confidential balance of this asset, and ${host(s.indexer)} lists ${listed.length} of its events (from version ${listed[0].transaction_version}): the fullnode is behind, or one of them is wrong. Read again, or with another`);
+}
 interface ChainEvent { type: string; data: Record<string, unknown> & { __variant__?: string } }
-interface ChainTx { version: string; success: boolean; timestamp: string; sender?: string; gas_used: string; gas_unit_price: string; events: ChainEvent[]; signature?: { type: string; fee_payer_address?: string } }
+interface ChainTx { version: string; success: boolean; timestamp: string; sender?: string; gas_used: string; gas_unit_price: string; events: ChainEvent[]; signature?: { type: string; fee_payer_address?: string }; payload?: { function?: string; arguments?: unknown[] } }
 
 /** The account's confidential activity in the asset, as the indexer lists it: every event where it is the owner or the other side. */
 async function activity(s: Setup): Promise<Activity[]> {
@@ -102,7 +109,8 @@ async function sent(s: Setup): Promise<ChainTx[]> {
     const out: ChainTx[] = [];
     for (let start = 0; ; start += 100) {
         const page = await ask<ChainTx[]>(s.node, `/accounts/${s.address}/transactions?start=${start}&limit=100`).catch(e => { if (/account_not_found|404/.test(reason(e))) return []; throw e; });
-        out.push(...page.filter(t => t.events?.some(e => touches(s, e))));
+        // its transactions to the module for this asset: those that moved something, and those that failed (they paid gas)
+        out.push(...page.filter(t => t.events?.some(e => touches(s, e)) || (!t.success && /^0x0*1::confidential_asset::/.test(t.payload?.function ?? "") && JSON.stringify(t.payload?.arguments ?? []).toLowerCase().includes(s.metadata.slice(-40)))));
         if (page.length < 100) return out;
     }
 }
@@ -122,6 +130,7 @@ async function read(req: ReadRequest) {
     const u = (n: bigint) => units(n, meta.data.decimals);
     const balances: Balance[] = [];
     if (!registered) {
+        await nothingListed(s);
         notes.push("the account has no confidential balance of this asset on the network: there is nothing to read, and the material could not be checked against it");
         balances.push({ account: s.g.account!, asset: s.asset, opening: u(0n), closing: u(0n) });
         return { movements: [], balances, covered: { from: req.period.from, until: req.period.until }, notes, problems };
@@ -134,12 +143,16 @@ async function read(req: ReadRequest) {
         await new Promise(r => setTimeout(r, wait * 1000));
         [listed, own] = await Promise.all([activity(s), sent(s)]);
         const versions = new Set(listed.map(a => String(a.transaction_version)));
-        missing = own.filter(t => !versions.has(t.version)).map(t => t.version);
+        missing = own.filter(t => t.success && !versions.has(t.version)).map(t => t.version);
         if (!missing.length) break;
     }
     if (missing.length) throw new AdapterError("endpoint-failed", `the indexer at ${hosts.indexer} leaves out ${missing.length} transaction(s) the account sent, which ${hosts.node} has (version ${missing.slice(0, 3).join(", ")}): read again, or with another indexer`);
 
-    const from = Date.parse(req.period.from), until = Date.parse(req.period.until);
+    // the period, no further than the fullnode's present, and narrowed by the ledger versions asked for (positions)
+    const tip = Math.floor(Number((await ask<{ ledger_timestamp: string }>(s.node, "")).ledger_timestamp) / 1e6) + 1;
+    const from = Date.parse(req.period.from), until = Math.min(Date.parse(req.period.until), tip * 1000);
+    const lo = req.positions?.first !== undefined ? Number(req.positions.first) : -Infinity, hi = req.positions?.last !== undefined ? Number(req.positions.last) : Infinity;
+    const coveredUntil = until < Date.parse(req.period.until) ? isoSecond(tip) : req.period.until;
     const movements: Movement[] = [], fees: NetworkFee[] = [];
     // blind: the period's opening was taken while the balance was under a key the material is not, and is set again where a
     // replacement brings the balance under the material's key, before any movement of the period
@@ -152,12 +165,9 @@ async function read(req: ReadRequest) {
         const events = t.events.map((e, i) => ({ e, i })).filter(({ e }) => touches(s, e));
         const indexed = listed.filter(a => a.transaction_version === version).map(a => a.event_index);
         for (const { i, e } of events) if (!indexed.includes(i)) problems.push(`COULD NOT CONFIRM: ${hosts.indexer} does not list event ${i} of version ${version}, which ${hosts.node} has`);
-        const seconds = Math.floor(Number(t.timestamp) / 1e6), at = seconds * 1000, time = isoSecond(seconds), inside = at >= from && at < until;
+        const seconds = Math.floor(Number(t.timestamp) / 1e6), at = seconds * 1000, time = isoSecond(seconds), inside = at >= from && at < until && version >= lo && version <= hi;
         if (opening === undefined && at >= from) { opening = avail + pend; blind = !keyOk; }
         if (closing === undefined && at >= until) closing = avail + pend;
-        const payer = t.signature?.type === "fee_payer_signature" ? long(t.signature.fee_payer_address ?? "0x0") : t.sender ? long(t.sender) : "";
-        if (inside && req.fees && payer === s.address && t.sender && long(t.sender) === s.address)
-            fees.push({ time_utc: time, transaction: String(version), asset: `aptos:${s.chain}/slip44:637`, amount: units(BigInt(t.gas_used) * BigInt(t.gas_unit_price), 8) });
 
         for (const { e } of events) {
             const d = e.data as Record<string, unknown>, k = kind(e)!;
@@ -172,6 +182,12 @@ async function read(req: ReadRequest) {
                 first = Math.min(first ?? version, version); last = Math.max(last ?? 0, version);
             };
             const read1 = (what: string, amount: bigint, how = "opened with the account's decryption key"): Read => ({ what, how, amount: u(amount), source: hosts.node });
+            // the balance the event carries against what the movements before it make: a movement the indexer did not list shows here,
+            // in the period or after it (inside it, the movement's own two reads disagree as well)
+            const follows = (which: "pending" | "available", now: bigint | null, expected: bigint) => {
+                if (now !== null && now !== expected && !inside)
+                    problems.push(`COULD NOT CONFIRM: at version ${version} the account's ${which} balance is ${u(now)}, and the movements before it make ${u(expected)}: a movement between them is missing from ${hosts.indexer}'s list`);
+            };
             if (k === "Registered") { keyOk = String(d.ek && (d.ek as Hexed).data).replace(/^0x/, "") === s.ek; ever ||= keyOk; avail = 0n; pend = 0n; }
             else if (k === "KeyRotated") {
                 const was = keyOk;
@@ -183,12 +199,14 @@ async function read(req: ReadRequest) {
             } else if (k === "Deposited") {
                 // a deposit is always into the depositor's own balance, from its public one
                 const amount = BigInt(d.amount as string), before = pend, now = opened(d.new_pending_balance);
+                follows("pending", now, before + amount);
                 pend = now ?? before + amount;
                 const reads = [read1("the deposit, which is public", amount, "the event"), ...(now !== null ? [read1("what it added to the account's pending balance", now - before)] : [])];
                 push("public to private", "", amount, reads, "public");
             } else if (k === "Withdrawn") {
                 if (long(d.from as string) !== s.address) continue;   // another's withdrawal to this account's public balance, which is not this one
                 const amount = BigInt(d.amount as string), before = avail, now = opened(d.new_available_balance), to = long(d.to as string);
+                follows("available", now, before - amount);
                 avail = now ?? before - amount;
                 const reads = [read1("the withdrawal, which is public", -amount, "the event"), ...(now !== null ? [read1("what it took from the account's available balance", now - before)] : [])];
                 push(to === s.address ? "private to public" : "paid", to === s.address ? "" : to, -amount, reads, "public");
@@ -198,11 +216,13 @@ async function read(req: ReadRequest) {
                 const reference = noted(memo);
                 if (fromA === s.address) {
                     const amount = keyOk ? open(s.s, a.compressed_P, a.compressed_R_sender) : null, before = avail, now = opened(d.new_sender_available_balance);
+                    if (amount !== null) follows("available", now, before - amount);
                     if (now !== null) avail = now; else if (amount !== null) avail -= amount;
-                    if (toA === s.address) { const got = opened(d.new_recip_pending_balance); if (got !== null) pend = got; else if (amount !== null) pend += amount; continue; }   // to itself: nothing leaves
+                    if (toA === s.address) { const got = opened(d.new_recip_pending_balance); if (amount !== null) follows("pending", got, pend + amount); if (got !== null) pend = got; else if (amount !== null) pend += amount; continue; }   // to itself: nothing leaves
                     push("paid", toA, amount === null ? null : -amount, [read1("the transfer, opened from its own ciphertext", -(amount ?? 0n)), ...(now !== null ? [read1("what it took from the account's available balance", now - before)] : [])], "private", reference);
                 } else {
                     const amount = keyOk ? open(s.s, a.compressed_P, a.compressed_R_recip) : null, before = pend, now = opened(d.new_recip_pending_balance);
+                    if (amount !== null) follows("pending", now, before + amount);
                     if (now !== null) pend = now; else if (amount !== null) pend += amount;
                     push("received", fromA, amount, [read1("the transfer, opened from its own ciphertext", amount ?? 0n), ...(now !== null ? [read1("what it added to the account's pending balance", now - before)] : [])], "private", reference);
                 }
@@ -215,6 +235,14 @@ async function read(req: ReadRequest) {
         }
     }
     if (!ever) throw new AdapterError("material-refused", NOT_ITS_KEY);
+    // what the account paid for its own transactions to the module in the period, failed ones too: the gas, less storage refunded
+    if (req.fees) for (const t of own) {
+        const seconds = Math.floor(Number(t.timestamp) / 1e6), payer = t.signature?.type === "fee_payer_signature" ? long(t.signature.fee_payer_address ?? "0x0") : long(t.sender ?? "0x0");
+        if (seconds * 1000 < from || seconds * 1000 >= until || payer !== s.address) continue;
+        const refund = BigInt((t.events.find(e => /::transaction_fee::FeeStatement$/.test(e.type))?.data.storage_fee_refund_octas as string | undefined) ?? 0);
+        fees.push({ time_utc: isoSecond(seconds), transaction: t.version, asset: `aptos:${s.chain}/slip44:637`, amount: units(BigInt(t.gas_used) * BigInt(t.gas_unit_price) - refund, 8) });
+    }
+    fees.sort((x, y) => Number(x.transaction) - Number(y.transaction));
     opening ??= avail + pend; closing ??= avail + pend;
     if (stopped) {
         // the read covers up to the replacement, and says it stopped there (the front door reports that as the problem it is)
@@ -222,7 +250,7 @@ async function read(req: ReadRequest) {
         if (!short) notes.push(`the account replaced its key for this asset after the period (version ${stopped.version}): the tie-out with its balance on the network, which is under the new key, is not made`);
         balances.push({ account: s.g.account!, asset: s.asset, opening: u(opening), closing: u(closing) });
         const end = short ? { until: Date.parse(stopped.time) > from ? stopped.time : req.period.from, stopped: `the account replaced its key for this asset at version ${stopped.version}: what came after is under its new key, which the material is not` } : {};
-        return { movements, balances, covered: { from: req.period.from, until: req.period.until, ...(first !== undefined ? { first: String(first), last: String(last) } : {}), ...end }, notes, problems, ...(req.fees ? { fees } : {}) };
+        return { movements, balances, covered: { from: req.period.from, until: coveredUntil, ...(first !== undefined ? { first: String(first), last: String(last) } : {}), ...end }, notes, problems, ...(req.fees ? { fees } : {}) };
     }
     if (!current) throw new AdapterError("material-refused", NOT_ITS_KEY);
 
@@ -234,13 +262,14 @@ async function read(req: ReadRequest) {
     else if (closing !== avail + pend) notes.push("the tie-out with the account's balance on the network is made now, after the period, with the movements since in it");
     notes.push(`which transactions are the account's is the word of the indexer at ${hosts.indexer}; each was read again at ${hosts.node}, and every transaction the account sent was checked against the indexer's list there`);
     balances.push({ account: s.g.account!, asset: s.asset, opening: u(opening), closing: u(closing) });
-    return { movements, balances, covered: { from: req.period.from, until: req.period.until, ...(first !== undefined ? { first: String(first), last: String(last) } : {}) }, notes, problems, ...(req.fees ? { fees } : {}) };
+    return { movements, balances, covered: { from: req.period.from, until: coveredUntil, ...(first !== undefined ? { first: String(first), last: String(last) } : {}) }, notes, problems, ...(req.fees ? { fees } : {}) };
 }
 
 async function check(req: ReadRequest) {
     const s = setup(req), { registered, current } = await verified(s);
     const how = "a decryption key cannot be withdrawn; the account can replace its key on the network, and from then the material reads nothing new (what it could read stays readable)";
-    if (!registered || current) return { live: true, until: null, how };
+    if (!registered) { await nothingListed(s); return { live: false, until: null, how: "the account has no confidential balance of this asset on the network: there is nothing to read, and the key cannot be checked against it" }; }
+    if (current) return { live: true, until: null, how };
     // a key the account had: live until it replaced it
     const keys: { ek: string; time: string }[] = [];
     for (const v of [...new Set((await activity(s)).filter(a => a.event_type === "Registered" || a.event_type === "KeyRotated").map(a => a.transaction_version))].sort((a, b) => a - b)) {

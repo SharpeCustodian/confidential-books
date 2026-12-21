@@ -29,7 +29,9 @@ export function open(s: bigint, C: Hexed[], D: Hexed[]): bigint | null {
     if (C.length !== D.length) return null;
     let total = 0n;
     for (let i = 0; i < C.length; i++) {
-        const d = Point.fromHex(D[i].data.replace(/^0x/, "")), c = Point.fromHex(C[i].data.replace(/^0x/, ""));
+        let c: Pt, d: Pt;
+        try { d = Point.fromHex(D[i].data.replace(/^0x/, "")); c = Point.fromHex(C[i].data.replace(/^0x/, "")); }
+        catch { return null; }   // an endpoint gave bytes that are no point: the value does not open
         const m = dlog(d.equals(Point.ZERO) ? c : c.subtract(d.multiply(s)));
         if (m === null) return null;
         total += m << (CHUNK * BigInt(i));

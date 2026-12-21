@@ -59,7 +59,7 @@ async function rpc<T>(url: string, method: string, params: unknown[]): Promise<T
 }
 
 interface TokenBalance { accountIndex: number; mint: string; owner?: string; uiTokenAmount: { amount: string; decimals: number } }
-interface Instruction { program?: string; parsed?: { type?: string; info?: Record<string, unknown> }; accounts?: string[]; data?: string }
+interface Instruction { program?: string; programId?: string; parsed?: { type?: string; info?: Record<string, unknown> }; accounts?: string[]; data?: string }
 interface ChainTx {
     slot: number; blockTime: number | null;
     meta: { err: unknown; fee: number; preBalances: number[]; postBalances: number[]; preTokenBalances?: TokenBalance[]; postTokenBalances?: TokenBalance[]; innerInstructions?: { index: number; instructions: Instruction[] }[] };
@@ -130,23 +130,41 @@ async function synced(s: Setup) {
     return { client, wallet, report };
 }
 
-/** Whether the wallet has replaced the viewing key the seed gives, in the registry, and when its record last changed: payments to the
-    account since go to the new key. */
-async function replacement(s: Setup, client: Awaited<ReturnType<typeof createSprClient>>): Promise<{ at: number | null } | undefined> {
+/** The times the registry held a viewing key other than the one the seed gives, from the record's own history, oldest first: each
+    from the change that put another key there to the change that put the seed's back (null: it is there still). Only the registry
+    program's own instructions count, and the whole history is paged through; `known` is false where it could not be. */
+interface Other { from: number | null; until: number | null }
+async function otherKeys(s: Setup, client: Awaited<ReturnType<typeof createSprClient>>): Promise<{ now: boolean; spans: Other[]; known: boolean }> {
     const record = await fetchUserRecord({ rpc: client, owner: s.owner as never }).catch(e => { throw new AdapterError("endpoint-failed", `the registry could not be read at ${host(s.indexed)}: ${(e as Error).message}`); });
-    const own = hex(s.keys.address().viewingPublicKey.toBytes());
-    if (!record || hex(record.viewingPublicKey) === own) return undefined;
-    // when: the first change of the record, oldest first, that publishes a viewing key other than the seed's (a registration or a key
-    // update; a change of the merge setting publishes none, and is passed over)
+    const own = hex(s.keys.address().viewingPublicKey.toBytes()), now = !!record && hex(record.viewingPublicKey) !== own;
     const address = String(await internalUserRecordAddress(s.owner as never));
-    const changes = await rpc<{ signature: string; err: unknown; blockTime: number | null }[]>(s.chain, "getSignaturesForAddress", [address, { limit: 1000 }]);
-    for (const c of [...changes].reverse()) {
+    const info = await rpc<{ value: { owner: string } | null }>(s.chain, "getAccountInfo", [address, { encoding: "base64" }]);
+    if (!info.value) return { now, spans: [], known: true };
+    const registry = info.value.owner, changes: { signature: string; err: unknown; blockTime: number | null }[] = [];
+    let before: string | undefined, known = true;
+    for (let page = 0; ; page++) {
+        const sigs = await rpc<typeof changes>(s.chain, "getSignaturesForAddress", [address, { limit: 1000, ...(before ? { before } : {}) }]);
+        changes.push(...sigs);
+        if (sigs.length < 1000) break;
+        if (page === 19) { known = false; break; }   // twenty thousand transactions name the record: the rest is not looked through
+        before = sigs.at(-1)!.signature;
+    }
+    const spans: Other[] = [];
+    let other = false;
+    for (const c of changes.reverse()) {
         if (c.err) continue;
         const t = await rpc<ChainTx | null>(s.chain, "getTransaction", [c.signature, { encoding: "jsonParsed", maxSupportedTransactionVersion: 1 }]);
-        const keys = (t?.transaction.message.instructions ?? []).filter(i => i.accounts?.includes(address) && i.data).map(i => hex(unbase58(i.data!)));
-        if (keys.some(d => d.length >= 66 && !d.includes(own))) return { at: c.blockTime ?? t?.blockTime ?? null };
+        const all = [...(t?.transaction.message.instructions ?? []), ...(t?.meta.innerInstructions ?? []).flatMap(i => i.instructions)];
+        // what each of the registry's own instructions on this record publishes: a viewing key (a registration, or an update) or none
+        for (const d of all.filter(i => i.programId === registry && i.accounts?.includes(address) && i.data).map(i => hex(unbase58(i.data!)))) {
+            if (d.length < 66) continue;                                   // a change of the merge setting: no key
+            const isOwn = d.includes(own), at = c.blockTime ?? t?.blockTime ?? null;
+            if (!isOwn && !other) { spans.push({ from: at, until: null }); other = true; }
+            else if (isOwn && other) { spans.at(-1)!.until = at; other = false; }
+        }
     }
-    return { at: null };
+    if (now !== other) known = false;                                      // the record's key now is not where its history leads: a change was not found
+    return { now, spans, known };
 }
 const unbase58 = (s: string): Uint8Array => {
     let n = 0n; for (const c of s) n = n * 58n + BigInt(B58.indexOf(c));
@@ -165,11 +183,19 @@ async function timeOf(s: Setup, t: ChainTx, sig: string): Promise<number> {
 async function read(req: ReadRequest) {
     const s = await setup(req);
     const { client, wallet, report } = await synced(s);
-    const replaced = await replacement(s, client);
+    // the registry's history, where the key differs now or some output tagged for the account does not open: a key replaced and put
+    // back leaves payments under the other key, which the seed does not open
+    const history = (await fetchUserRecord({ rpc: client, owner: s.owner as never }).then(r => !!r && hex(r.viewingPublicKey) !== hex(s.keys.address().viewingPublicKey.toBytes()))) || report.undecryptableCandidates
+        ? await otherKeys(s, client) : { now: false, spans: [] as Other[], known: true };
+    const open = history.now ? history.spans.at(-1) : undefined, replaced = history.now ? { at: open?.until === null ? open.from ?? null : null } : undefined;
     const from = Date.parse(req.period.from), until = Math.min(Date.parse(req.period.until), replaced?.at != null ? replaced.at * 1000 : Infinity);
     const notes: string[] = [], problems: string[] = [];
     if (report.unparsedTransactions) problems.push(`COULD NOT READ: ${report.unparsedTransactions} of the account's transactions could not be parsed`);
-    if (report.undecryptableCandidates && !replaced) notes.push(`${report.undecryptableCandidates} outputs tagged with the account's key did not open with its viewing key: outputs another wallet made out to it in a form it cannot read are not its money until they open`);
+    // each time the registry held another key, before the one it holds now (where that is another, the read stops at it, below)
+    for (const x of history.spans.filter(x => x !== open && (x.from === null || x.from * 1000 < until) && (x.until === null || x.until * 1000 > from)))
+        problems.push(`COULD NOT READ: from ${x.from === null ? "a time not known" : isoSecond(x.from)} to ${x.until === null ? "a time not known" : isoSecond(x.until)} the registry held another viewing key for the account: what it was paid then was made to that key, which the seed does not open`);
+    if (!history.known) problems.push("COULD NOT READ: the registry record's history could not be looked through in full: when the account's viewing key was another is not known");
+    if (report.undecryptableCandidates && !history.spans.length) notes.push(`${report.undecryptableCandidates} outputs tagged with the account's key did not open with its viewing key: outputs another wallet made out to it in a form it cannot read are not its money until they open`);
 
     const decimals = s.mint === SOL_MINT ? 9 : (await rpc<{ value: { decimals: number } }>(s.chain, "getTokenSupply", [s.mint])).value.decimals;
     const u = (n: bigint) => units(n, decimals);
@@ -262,7 +288,13 @@ async function read(req: ReadRequest) {
                     } catch { /* a dummy slot does not open with the transaction key */ }
                 });
             }
-            const publics = [...pub.entries()].filter(([, v]) => v > 0n);
+            // what the pool paid out in public: SOL the System program moved from an account no signer holds (the pool's), or, of a
+            // token, what rose where only accounts no signer owns fell; another public movement in the same transaction is not this balance's
+            const publics = s.mint === SOL_MINT
+                ? [...solTransfers(t).filter(x => !signers.includes(x.from) && !trees.has(x.to)).reduce((m, x) => m.set(x.to, (m.get(x.to) ?? 0n) + x.lamports), new Map<string, bigint>()).entries()]
+                : [...pub.entries()].some(([k, v]) => v < 0n && signers.includes(k))
+                    ? (problems.push(`COULD NOT READ: the transaction ${sig} moved the token in public besides what the pool paid out, and the two cannot be told apart: its public payments are not booked`), [])
+                    : [...pub.entries()].filter(([, v]) => v > 0n);
             const legs = recipients.length + publics.length, total = recipients.reduce((n, x) => n + x.amount, 0n) + publics.reduce((n, [, v]) => n + v, 0n);
             const spentRead = (amount: bigint): Read => legs === 1
                 ? { what: "the account's outputs spent, less the change it made itself", how: "the account's outputs and nullifiers", amount: u(amount), source: host(s.indexed) }
@@ -297,7 +329,8 @@ async function read(req: ReadRequest) {
 
 async function check(req: ReadRequest) {
     const s = await setup(req);
-    const replaced = await replacement(s, await createSprClient({ solanaRpcUrl: s.indexed }));
+    const history = await otherKeys(s, await createSprClient({ solanaRpcUrl: s.indexed }));
+    const open = history.now ? history.spans.at(-1) : undefined, replaced = history.now ? { at: open?.until === null ? open.from ?? null : null } : undefined;
     const how = "a derivation seed cannot be withdrawn; the wallet can replace its viewing key in the registry, and from then the seed reads nothing new (what it read stays readable)";
     return replaced ? { live: false, until: replaced.at === null ? null : isoSecond(replaced.at), how } : { live: true, until: null, how };
 }
