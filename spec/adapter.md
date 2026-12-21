@@ -213,7 +213,8 @@ brings cases, made by its own test scenario on a test network, in `conformance-c
 }
 ```
 
-Every case is run through the front door, so every check above applies, and its expectations are then compared:
+An endpoint written `env:NAME` is the environment's `NAME`, read when the case runs, so that an address with a key in it is never kept
+in a case file. Every case is run through the front door, so every check above applies, and its expectations are then compared:
 `movements` (each as its movement and amount, in order), `closing` (the one balance's closing), `balances` (how many
 balances the read states: a balance the reader cannot know is not stated), `fees` (the amount of each, in order), `references` (each movement's, in order, empty for
 none), `problems` (how many), `error` (its code). A

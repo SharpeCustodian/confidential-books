@@ -1,0 +1,17 @@
+{
+  "version": "read-adapter/0",
+  "name": "rings",
+  "release": "0.1.0",
+  "family": "view",
+  "methods": {
+    "privacy-rings-derivation-seed": { "scope": "account", "revocable": "none", "material": true, "fees": true }
+  },
+  "networks": ["solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp", "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1"],
+  "history": "full",
+  "positions": "slot",
+  "endpoints": 2,
+  "actions": ["read", "check"],
+  "settings": {},
+  "requires": { "node": ">=24" },
+  "run": ["npx", "--no-install", "tsx", "src/adapter.ts"]
+}

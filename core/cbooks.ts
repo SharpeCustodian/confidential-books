@@ -45,7 +45,7 @@ import { BooksError, camt053, journalCsv, matchPlan, ofx, parseNames, parsePlan,
 import { follow } from "./follow.js";
 import { whileHeld } from "./lock.js";
 import { Holder, HolderError, endedBecause, fileKeys, keysInside, newKeys, notInLog, readLog, type Entry } from "./holder.js";
-import { DoorError, LIBRARY, confirm, confirmLess, differences, findAdapters, prepare, readBack, receive, review, run, valid, writeRead, type Ask, type Installed, type Review, type Source } from "./door.js";
+import { DoorError, LIBRARY, confirm, endpointsNow, confirmLess, differences, findAdapters, prepare, readBack, receive, review, run, valid, writeRead, type Ask, type Installed, type Review, type Source } from "./door.js";
 import { decimal, ledgerCsv, scaled, statementText, unread, type Grant, type Movement } from "./spec.js";
 import { checkRequest, fileOf, forThePayer, invoicesCsv, matchRequests, signRequest, type PaymentRequest } from "./requests.js";
 import { against, inWords, lowest, summaryOf, type Summary } from "./summary.js";
@@ -456,7 +456,9 @@ async function conform(file: string, out?: string): Promise<number> {
         const verdict = (ok: boolean, detail: string) => { console.log(`${ok ? "PASS" : "FAIL"}  ${c.name}${ok ? "" : `: ${detail}`}`); if (!ok) failed++; };
         const e = c.expect;
         try {
-            const { r, check } = await once({ ...c.request, prove: "movements" }, [adapter], out ? join(out, String(i + 1)) : undefined);
+            // an endpoint written env:NAME is the environment's NAME, read now: an address with a key in it is never kept in a case file
+            const endpoints = endpointsNow(c.request.endpoints, c.name);
+            const { r, check } = await once({ ...c.request, ...(endpoints ? { endpoints } : {}), prove: "movements" }, [adapter], out ? join(out, String(i + 1)) : undefined);
             if (e.error) { verdict(false, `expected ${e.error}, but it was read`); continue; }
             if (c.request.action === "check") { verdict(check.live === e.live, `live ${check.live}, expected ${e.live}: ${check.how}`); continue; }
             const got = r.movements.filter(m => m.movement !== "opening").map(m => [m.movement, m.amount]);

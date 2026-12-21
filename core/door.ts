@@ -558,5 +558,10 @@ export function readBack(dir: string): { receipt: Receipt; movements: Movement[]
     return { receipt, movements: file("movements.json"), balances: receipt.files["balances.json"] ? file("balances.json") : [] };
 }
 
+/** A case's endpoints as they are read: one written env:NAME is the environment's NAME, read now (spec/adapter.md, the shared
+    test), so that an address with a key in it is never kept in a case file. */
+export function endpointsNow(endpoints: string[] | undefined, where: string): string[] | undefined {
+    return endpoints?.map(e => !e.startsWith("env:") ? e : process.env[e.slice(4)] ?? (() => { throw new Error(`${where}: the environment has no ${e.slice(4)}, which the case names as an endpoint`); })());
+}
 /** An endpoint's host only: a full address may carry a key in its path or query. */
 export const host = (url: string): string => { try { return new URL(url).host; } catch { return "(not a URL)"; } };

@@ -27,6 +27,7 @@ network with its real contracts. No payment of real money has been read on a mai
 | Aleo | [`aleo`](aleo) | Aleo, Aleo testnet | `aleo-view-key` | Leo's local devnode |
 | Railgun | [`railgun`](railgun) | Ethereum, BNB Chain, Polygon, Arbitrum, Base, Sepolia | `railgun-viewing-key` | a local chain with Railgun's contracts and real proofs |
 | Aztec | [`aztec`](aztec) | Aztec | `aztec-privacy-keys` | Aztec's local network |
+| Solana Privacy Rings | [`rings`](rings) | Solana, Solana devnet | `privacy-rings-derivation-seed` | Solana devnet, with Helius's live programs, indexer and prover |
 | Hinkal | [`hinkal`](hinkal) | Ethereum, Base, Arbitrum, Polygon, BNB Chain, Arc testnet | `hinkal-nullifying-key` | Arc testnet, with Hinkal's live contracts |
 
 ## Private ledgers that name their readers

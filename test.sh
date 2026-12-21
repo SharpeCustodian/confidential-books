@@ -16,9 +16,10 @@
 #   AZTEC             a folder with Node 26 (node/) and Aztec installed        aztec
 #   MNEMONIC_FILE     a test mnemonic with test money                          hinkal, inco, coti
 #   COTI_ARTIFACTS, STEALTH_OUT, OZ and CFG, MAGICBLOCK_KEYS                   coti, inco, stellar, magicblock
+#   RINGS_KEYS, HELIUS_DEVNET  the test accounts' .keys (the company with devnet SOL); a Helius devnet RPC with its key   rings
 set -uo pipefail
 {   # read whole before any of it runs: bash reads a script as it goes, and this one may be edited meanwhile
-LOCAL="core access stealth zama eerc fhenix railgun aztec canton tempo aleo solana" PUBLIC="inco coti stellar magicblock hinkal"
+LOCAL="core access stealth zama eerc fhenix railgun aztec canton tempo aleo solana" PUBLIC="inco coti stellar magicblock hinkal rings"
 WORK="${WORK:-$(mktemp -d "${TMPDIR:-/tmp}/cbooks-test.XXXXXX")}"; mkdir -p "$WORK"
 COPY="$WORK/copy-$$"; mkdir -p "$COPY"
 cp -Rc "$(cd "$(dirname "$0")" && pwd)/." "$COPY" 2>/dev/null || cp -R "$(cd "$(dirname "$0")" && pwd)/." "$COPY"     # copy-on-write where the disk can
@@ -75,6 +76,9 @@ t_coti() { need MNEMONIC_FILE COTI_ARTIFACTS; (cd "$COPY/coti" && npx tsx test/s
 t_hinkal() { need MNEMONIC_FILE; (cd "$COPY/hinkal" && npx tsx test/notes.ts && npx tsx test/scenario.ts) && SCENARIO="$OUT/scenario-hinkal.json" cases hinkal; }
 t_stellar() { need OZ CFG; (cd "$COPY/stellar" && VECTORS="$OZ/packages/confidential/circuits/lib/testdata" npx tsx test/crypto.ts && npx tsx test/two.ts && npx tsx test/proof.ts) && cases stellar; }       # after its scenario and rotation, which run once a deployment
 t_magicblock() { need MAGICBLOCK_KEYS; cd "$COPY/magicblock" && rm -rf .keys && cp -R "$MAGICBLOCK_KEYS" .keys && npx tsx test/books.ts && npx tsx test/live.ts && conform conformance-case.json devnet-tee.magicblock.app; local r=$?; REVOKE=1 npx tsx test/live.ts; return $r; }
+
+# Helius's indexer is the protocol's own service: the case names it env:HELIUS_DEVNET, so its host is allowed by name
+t_rings() { need RINGS_KEYS; [ -n "${HELIUS_DEVNET:-}" ] || { echo "SKIPPED: set HELIUS_DEVNET"; exit 77; }; cd "$COPY/rings" && rm -rf .keys && cp -R "$RINGS_KEYS" .keys && npx tsx test/scenario.ts && cases rings devnet.helius-rpc.com; }
 
 failed=0; summary=""
 for t in ${@:-$LOCAL}; do

@@ -10,7 +10,7 @@ import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import type { AddressInfo } from "node:net";
 import { availableParallelism, tmpdir } from "node:os";
 import { join } from "node:path";
-import { LIBRARY, DoorError, findAdapters, review, run, type Review } from "../door.js";
+import { LIBRARY, DoorError, endpointsNow, findAdapters, review, run, type Review } from "../door.js";
 import type { ReadRequest } from "../adapter.js";
 import { rawUnits } from "../spec.js";
 import { random } from "./made-up.js";
@@ -95,7 +95,7 @@ const HERE = file.cases.every(c => c.request.endpoints.every(u => /^https?:\/\/(
 if (HERE) process.env.NODE_OPTIONS = `${process.env.NODE_OPTIONS ?? ""} --require ${join(LIBRARY, "test/soon.cjs")}`.trim();
 let bad = 0, odd = 0; const tmp = mkdtempSync(join(tmpdir(), "cbooks-lies-"));
 for (const c of file.cases.filter(c => c.expect.movements && (!flag("--case") || c.name.includes(flag("--case")!)))) {
-    const to = c.request.endpoints, pairOf = async () => [await between(to[0]), ...(alone ? [] : [await between(to[1] ?? to[0])])];
+    const to = endpointsNow(c.request.endpoints, c.name)!, pairOf = async () => [await between(to[0]), ...(alone ? [] : [await between(to[1] ?? to[0])])];
     let runs = 0;
     const once = async (pair: Between[]): Promise<Review | string> => {
         const state = join(tmp, `state-${runs++}`), endpoints = pair.map(p => p.url), request = { ...c.request, endpoints, ...(c.request.state ? { state } : {}) };

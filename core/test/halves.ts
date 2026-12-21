@@ -4,7 +4,7 @@
    own payments, and one after the last of them.
        npx tsx test/halves.ts <conformance-case.json> [--case <words of its name>] [--cuts 4] [--adapters <folder>] */
 import { readFileSync } from "node:fs";
-import { LIBRARY, findAdapters, prepare, review, run, type Review } from "../door.js";
+import { LIBRARY, endpointsNow, findAdapters, prepare, review, run, type Review } from "../door.js";
 import type { ReadRequest } from "../adapter.js";
 import { keyOf, type Grant, type Movement } from "../spec.js";
 
@@ -16,7 +16,7 @@ const iso = (t: number) => new Date(t).toISOString().replace(/\.\d{3}Z$/, "Z"), 
 const said = (m: Movement) => JSON.stringify([m.time_utc, m.transaction, m.movement, m.amount, m.party, m.account, m.asset, m.reference ?? ""]);
 
 async function read(q: (typeof file)["cases"][number]["request"], from: string, until: string): Promise<Review> {
-    const { adapter, request } = prepare({ action: "read", grant: q.grant, material: q.material ?? null, period: { from, until }, endpoints: q.endpoints, settings: q.settings, state: q.state, references: q.references }, adapters);
+    const { adapter, request } = prepare({ action: "read", grant: q.grant, material: q.material ?? null, period: { from, until }, endpoints: endpointsNow(q.endpoints, "a case")!, settings: q.settings, state: q.state, references: q.references }, adapters);
     return review(await run(adapter, request, { timeoutMs: 20 * 60_000 }), request, adapter);
 }
 let failed = 0, cut = 0;

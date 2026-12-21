@@ -104,6 +104,7 @@ other key.
 | `aztec-privacy-keys` | view | account | none | yes | the account's privacy secret keys and public keys, never its signing key | Aztec |
 | `railgun-viewing-key` | view | account | none | yes | the wallet's shareable viewing key | Ethereum, Polygon, Arbitrum, BNB Chain, Base (Railgun) |
 | `hinkal-nullifying-key` | view | account | none | yes | the account's exported nullifying key; with the account's statement | Ethereum, Base, Arbitrum, Polygon, BNB Chain, Arc (Hinkal) |
+| `privacy-rings-derivation-seed` | view | account | none | yes | the wallet's derivation seed, from which its viewing and nullifier keys derive; it cannot sign | Solana (Solana Privacy Rings) |
 | `tempo-zone-reader` | observer | account | network | yes | the reader's own key, which signs only its sign-in | Tempo zones |
 | `canton-read-as` | observer | account | network | yes | the reader user's token from the participant's identity provider | Canton |
 | `magicblock-permission-member` | observer | account | network | only what was watched | the reader's own key, which signs only its sign-in | MagicBlock's private network (Solana) |

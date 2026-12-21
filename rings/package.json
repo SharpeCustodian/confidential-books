@@ -1,0 +1,25 @@
+{
+  "name": "confidential-books-rings",
+  "description": "Books for Solana Privacy Rings: a cbooks adapter that reads an account's private balance with its viewing key, and its nullifier key where given",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "setup": "tsx test/setup.ts",
+    "scenario": "tsx test/scenario.ts"
+  },
+  "dependencies": {
+    "@heliuslabs/spr": "0.10.0-alpha",
+    "@solana-program/system": "^0.16.0",
+    "@solana-program/token": "^0.19.0",
+    "@solana/kit": "^8.3.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3"
+  }
+}
