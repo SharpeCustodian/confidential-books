@@ -8,6 +8,9 @@ plain USDC, withdrew, and left a deposit waiting at the close. The books were re
 (`0x1Fdf2D2fdd5d1E6082266a94234020903181d3e8`) that the fund had named as its decryption delegate. That key never
 saw the fund's key and never sent a transaction. Zama's own keeper ran the batches.
 
+The month is [`sepolia-vault-month`](sepolia-vault-month). It holds the sealed files and their seal, and nothing else: the check
+refuses a folder with a file in it that was not sealed.
+
 | file | what it holds |
 |---|---|
 | `close.md` | opening and closing balances, income, and every check (all tie) |
@@ -19,7 +22,7 @@ saw the fund's key and never sent a transaction. Zama's own keeper ran the batch
 
 Check it:
 
-    cd ../../seal && npm ci && OPENSSL=<OpenSSL 3.5+> node verify.mjs ../samples/sepolia-vault-month --rpc <Sepolia endpoint>
+    cd ../seal && npm ci && OPENSSL=<OpenSSL 3.5+> node verify.mjs ../samples/sepolia-vault-month --rpc <Sepolia endpoint>
 
 The Sepolia vault earns no yield. The fund was the only depositor in every batch it joined: in `public-view.csv`, the
 public total of each batch that ran (60,000.000000 and 25,000.000000) is the fund's own amount. A batch hides one

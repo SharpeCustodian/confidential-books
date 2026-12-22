@@ -49,7 +49,7 @@ was given, shown, refused and withdrawn is in a log that shows if it was changed
 | [`stealth`](stealth) | one-time addresses: ERC-5564, Umbra and Fluidkey |
 | [`spec`](spec) | the open specification: the grant, the movement, the access, the view, and how a reader plugs in |
 | [`core`](core) | the command, its checks, and what the readers share |
-| [`seal`](seal), [`samples`](samples/sepolia-vault-month) | sealing a closed period, and a real one: a depositor in Zama's own Sepolia vault |
+| [`seal`](seal), [`samples`](samples) | sealing a closed period, and a real one: a depositor in Zama's own Sepolia vault |
 
 [READERS.md](READERS.md) lists the private networks, and which of them can be read. A network is added by adding its
 adapter, and an adapter is accepted by passing the shared test ([spec/adapter.md](spec/adapter.md)).

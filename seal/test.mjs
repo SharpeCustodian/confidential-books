@@ -17,6 +17,9 @@ const run = (script, ...a) => {
 const results = [], began = Date.now();
 const check = (what, ok) => { results.push(ok); console.log(`${ok ? "PASS" : "FAIL"}  ${what}`); };
 
+// the published month as whoever clones this finds it, before anything here touches it: its own seal, not one made in this test
+check("the sample month's published seal checks out, as its README says to check it", run("verify.mjs", join(here, "..", "samples", "sepolia-vault-month")).ok);
+
 const work = mkdtempSync(join(tmpdir(), "cbooks-seal-test-"));
 const close = join(work, "close"), keys = join(work, "keys");
 cpSync(join(here, "..", "samples", "sepolia-vault-month"), close, { recursive: true });
